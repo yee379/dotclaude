@@ -37,8 +37,9 @@ review. When a task number is given, glob `todo/<number>-*.md` for the task file
 
 State it: `> Mode: Codebase` or `> Mode: Platform`.
 
-**Workflow position** — `/draft-prd` → `/board-review` → implementation → `/closeout-prd` →
-`/prod-release`. In platform mode the tail is `/prd-workflow` (close out, mark 🚀 Applied).
+**Workflow position** — `/draft-prd` → `/board-review` → implementation → `/code-review` →
+`/closeout-prd` → `/prod-release`. In platform mode the tail is `/prd-workflow` (close out, mark
+🚀 Applied).
 
 ---
 
@@ -164,6 +165,12 @@ Then ask whether to write it into the task file's Design section now or carry it
 
 Runs in parallel with the pre-flight interview. Every lookup is a chance to answer a question
 before asking the user.
+
+**Check for a project-local conventions file first** — the project's own `CLAUDE.md` at the repo
+root. It is the one place stack, architecture, and structure facts should live, so Phase 0 reads
+it instead of re-deriving those facts from exploration on every run. If none exists, say so and
+suggest `/init` before continuing — do not silently re-derive facts a conventions file would have
+made free.
 
 Explore: relevant source and tests, existing similar features, library docs; platform — Helm
 charts, namespace manifests, operator docs, upstream changelogs; prior ADRs and task files
@@ -395,6 +402,11 @@ Write it into the plan, not just apply it silently: with the rule stated a mispl
 self-evident, and without it the same misplacement gets independently rediscovered by three
 reviewers across two rounds.
 
+**Circuit-breaker.** A slice touching more unrelated files than its stated placement invariant
+explains, or carrying no stated invariant at all, gets re-split now — never shipped as one slice
+with a caveat attached. Re-splitting here costs one planning pass; finding the same slice
+unreviewable after `/code-review` flags it costs a round trip.
+
 **Then state build-order prerequisites explicitly.** "Everything else may ship in any order" is
 almost always false — anything consuming a new module depends on the slice creating it. Name the
 edges, or say there are none and be right.
@@ -421,9 +433,14 @@ project's. See the plan-file guard check in `references/precision-rules.md`. Exa
 
 ## Phase 10 — Definition of Done
 
+The merge-time gate (`/code-review`, mandatory before `👀 PR Open` per `prd-workflow` § Status
+transitions) checks the diff against every numbered AC below — re-run each AC's `Verified by`
+command, not a general impression of correctness.
+
 ### [Codebase]
 
-- [ ] All acceptance criteria pass in staging
+- [ ] Every AC-N re-verified against the merged diff — not just once in staging — using its
+      `Verified by` command
 - [ ] Unit tests cover happy path + all error cases
 - [ ] Integration/E2E test covers the full user flow
 - [ ] Load test passes NFR targets (latency, concurrency)
@@ -437,7 +454,8 @@ project's. See the plan-file guard check in `references/precision-rules.md`. Exa
 
 ### [Platform]
 
-- [ ] All acceptance criteria pass in staging
+- [ ] Every AC-N re-verified against the applied change — not just once in staging — using its
+      `Verified by` command
 - [ ] Capacity headroom verified post-deploy (no resource above 80%)
 - [ ] NetworkPolicy tested — permitted traffic works, denied traffic blocked
 - [ ] **Pre-change baseline recorded** — smoke test run before any apply

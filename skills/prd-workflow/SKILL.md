@@ -199,8 +199,16 @@ questions first, updating the file → then create the branch and **immediately*
 
 ### Opening a PR
 
-Set `🏁 Implementation Done` when all checklist items are ticked, then `👀 PR Open` with the PR
-number once raised; update `TODO.md`'s status and PR columns. Reference the task file in the PR:
+Set `🏁 Implementation Done` when all checklist items are ticked. Before raising the PR, run
+`/code-review` against the diff — status becomes `🧪 Code Review` while it runs, mirroring
+`/board-review`'s plan-time gate.
+
+- **CLEAR** → raise the PR, set `👀 PR Open` with the PR number, update `TODO.md`'s status and PR
+  columns.
+- **BLOCKED** → back to `🔄 In Progress`; file each finding as a `### Problem:` entry in Problems
+  & Solutions, same as any other implementation problem, and fix before re-running `/code-review`.
+
+Reference the task file in the PR:
 
 ```markdown
 ## Context
@@ -254,7 +262,9 @@ Where a task file and `TODO.md` disagree, **the task file is authoritative.**
 | board-review BLOCKED/UNSTABLE | `⬜ Open`; note blockers in Problems & Solutions |
 | Branch created | `🔄 In Progress`; Branch column filled |
 | All checklist items ticked | `🏁 Implementation Done` |
-| PR opened | `👀 PR Open`; PR column filled |
+| `/code-review` starts | `🧪 Code Review` |
+| `/code-review` CLEAR | `👀 PR Open` once the PR is raised; PR column filled |
+| `/code-review` BLOCKED | `🔄 In Progress`; findings in Problems & Solutions |
 | PR merged | `✅ Merged` **+ the release** (or `(no release)`) |
 | `/closeout-prd` completes | `✅ Complete`; docs updated; version matches `VERSION` |
 | Deployed / applied | `🚀 Deployed` (codebase) or `🚀 Applied` (platform), **+ the release**, in both files |
@@ -358,6 +368,6 @@ Design section and note it in Problems & Solutions.
 | `/research` | Saved to `todo/research/<slug>/`; linked from the task file |
 | `/k8s-deploy` | Write the outcome to Deployment Log after every apply |
 | `/troubleshoot` | Record findings as `### Problem:` in Problems & Solutions |
-| `/code-review` | Findings → new checklist items or backlog items |
+| `/code-review` | **Mandatory gate** before `👀 PR Open` — CLEAR/BLOCKED verdict, same weight as `/board-review`; findings on BLOCKED → new checklist items or backlog items |
 | `/closeout-prd` | After shipping: close the task file, sync TODO.md, update docs |
 | `/prod-release` | Terminal status: `🚀 Deployed` (codebase) or `🚀 Applied` (platform) |

@@ -14,6 +14,7 @@
 | 🔍 Reviewed | plan approved, ready to implement | plan approved, ready to apply |
 | 🔄 In Progress | active development | active work |
 | 🏁 Implementation Done | code complete, PR not yet raised | complete, PR not yet raised |
+| 🧪 Code Review | `/code-review` running, must CLEAR before a PR is raised | `/code-review` running, must CLEAR before a PR is raised |
 | 👀 PR Open | PR raised, awaiting merge | PR raised, awaiting merge |
 | ✅ Merged | merged to main, not yet deployed | merged to main, not yet applied |
 | 🚀 Deployed / Applied | live in production | live in cluster |

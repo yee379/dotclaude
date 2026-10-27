@@ -100,22 +100,33 @@ Summarise the plan in 2–3 sentences so the user can confirm you read the right
 
 ## Step 1: Triage
 
-Use the triage table from the loaded config. **Default: run all reviewers.** Skip only if the skip
-condition is clearly and unambiguously met.
+Use the triage table from the loaded config. **Default: a restricted board** — run only the
+reviewers whose domain the plan's surface actually touches.
+
+For each reviewer, in order:
+1. **Hard skip** — the skip condition from the loaded config matches. Skip.
+2. **No signal** — the skip condition doesn't match, but the plan's Problem Statement, Goals, and
+   Design also name nothing in that reviewer's actual domain (no auth/secrets/endpoints for
+   security-review, no new service boundary for arch-review, no user-facing surface for
+   codebase-ux-review, …). Skip, reason: "no signal in plan for this domain."
+3. **Ambiguous** — genuinely unclear either way, or the plan is too thin to tell. Include the
+   reviewer — ambiguity resolves toward running, never toward skipping.
 
 ```markdown
-**Triage complete — <N> of <M> reviewers running.**
+**Triage complete — <N> of <M> reviewers running (restricted board).**
 
 | Reviewer | Decision | Reason |
 |---|---|---|
-| <name> | ✅ run | — |
-| <name> | ⊘ skip | <the skip condition that matched, quoted from the config> |
+| <name> | ✅ run | <the domain signal that matched, or "ambiguous — included by default"> |
+| <name> | ⊘ skip | <the skip condition, or "no signal in plan for this domain"> |
+
+Say "full board" to run every reviewer regardless of triage, or name reviewers to add.
 
 Starting Round 1.
 ```
 
-A skipped reviewer always names the condition that skipped it. "SKIP" with no reason cannot be
-audited later, and the default is to run.
+A skipped reviewer always names the reason — a hard skip condition quoted from the config, or the
+absence of domain signal. "SKIP" with no reason cannot be audited later.
 
 ---
 
