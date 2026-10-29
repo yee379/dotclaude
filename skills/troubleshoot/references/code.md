@@ -88,3 +88,11 @@ If a seam exists:
 - **Root cause**: "a closed workspace rail with `transform: translateX(12px)` overflowed the unclipped `.app-shell`. A `scrollIntoView({inline: "nearest"})` on a rail tab then scrolled `<html>` 12px left, and `html { overflow: hidden }` kept the user from scrolling it back. Not padding, which had not changed."
 - **Fix**: `overflow-x-clip` on `.app-shell`. A clip box is not a scroll container, so the overflow never reaches the document.
 - **Prevention**: when padding "regresses" without any class change, measure whether every element moved by the same amount. A uniform shift means a scroll offset. Look for transformed boxes past the viewport edge under an `overflow: hidden` root.
+
+### Exemplar: shared session shows "Conversation not found" to a squad member (2026-10-23)
+- **Symptom**: a member of the session's Coact squad opened its link on production and got "Conversation not found". The permissions list showed the member holding a read grant.
+- **Signal**: `kubectl logs --timestamps` on the server beside the GUI's audit log. Eight 404s on the session, `items` included, at 15:16:26.496 to .681Z, and the GUI's `converge` audit line writing the member's grant at .711Z.
+- **Alternatives ruled out**: identity mismatch (the grant's `user_id` equalled the audit actor). The gateway guards (the 404s were Omnigent's own, and the guards answer 403). Read level being too low (read is what every member receives).
+- **Root cause**: "the member's grant is written lazily by the GUI's squads listing on the same page load, and the link's own session load reached Omnigent 30 ms earlier and got 404, which the chat store never retries. The grant existed by the time anyone looked, so the state alone looked correct."
+- **Fix**: on a 404, the chat page reads the squads listing again. If the listing holds the session, the page invalidates its cached queries and reruns the cold bind once.
+- **Prevention**: when access is granted lazily on read, check every entry point that can run before the read, especially deep links. Correlate timestamps across the components, because the end state looks correct and hides the race.
