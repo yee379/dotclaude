@@ -146,7 +146,7 @@ The test is mechanical, so apply it instead of judging: **name the axes.** If wh
 write has both a set of things and a set of facts you are stating about each of them, those are rows
 and columns. Write them as rows and columns.
 
-Three shapes mean you missed it and are now faking a table in prose:
+These shapes mean you missed it and are now faking a table in prose:
 
 - **Repeated labels.** Consecutive bullets opening with the same bold word — `**Before:**` then
   `**After:**`, `**Option A:**` then `**Option B:**`. The repeated word is a column header.
@@ -154,6 +154,16 @@ Three shapes mean you missed it and are now faking a table in prose:
   subjects, same two facts each. That is a 2×3 table written sideways.
 - **Attribute runs.** A bullet list where every item carries the same comma-separated set —
   name, then status, then count. The commas are cell boundaries.
+- **Record blocks.** Repeated blocks, each opened by a label line (`Tool: X`, `Case: Y`) and followed
+  by the same few labelled lines, separated by a rule or blank line. The label line names the row, the
+  labelled lines name the columns, same defect as attribute runs at paragraph scale.
+- **Labelled bullets.** Two or more bullets that each open with a name, a colon and a fact about that
+  name — "`core-build-system`: vouch does not front its API path". The names are rows and the fact is
+  a column. Write a two-column table, or add the fact as a column to a table that already lists those
+  names.
+- **A list after a table.** A conclusion about some rows of a table already in the reply — "three of
+  these may not depend on the token" — is a new column in that table, not a list appended after it.
+  The reader should never have to match a bullet back to a row.
 
 | Use | Shape |
 |---|---|
