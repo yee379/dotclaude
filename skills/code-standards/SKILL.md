@@ -49,8 +49,7 @@ Stop at the first rung that holds:
 6. **Can it be one line?** One line.
 7. Only then: the minimum code that works.
 
-For rungs 2–5, `/search-first` is the workflow that answers them. Use it rather than guessing
-whether something already exists.
+For rungs 2–5, `/search-first` is the workflow that answers them — use it instead of guessing.
 
 The ladder runs *after* you understand the problem, not instead of it. Read the task and the code
 it touches first, trace the real flow end to end, then climb. Two rungs work → take the higher one
