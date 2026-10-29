@@ -435,12 +435,14 @@ project's. See the plan-file guard check in `references/precision-rules.md`. Exa
 
 The merge-time gate (`/code-review`, mandatory before `👀 PR Open` per `prd-workflow` § Status
 transitions) checks the diff against every numbered AC below — re-run each AC's `Verified by`
-command, not a general impression of correctness.
+command, not a general impression of correctness. **Codebase exception:** an AC whose `Verified by`
+test ran green in CI on the PR head commit is not re-run — cite the CI run instead. Re-run only ACs
+verified manually, in staging, or by a command CI does not run.
 
 ### [Codebase]
 
-- [ ] Every AC-N re-verified against the merged diff — not just once in staging — using its
-      `Verified by` command
+- [ ] Every AC-N re-verified against the merged diff — by its `Verified by` command, or by a
+      cited green CI run on the PR head commit
 - [ ] Unit tests cover happy path + all error cases
 - [ ] Integration/E2E test covers the full user flow
 - [ ] Load test passes NFR targets (latency, concurrency)

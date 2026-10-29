@@ -66,6 +66,12 @@ Business logic checklist, per feature or fix:
 
 ### Step 0: Plan before writing
 
+**Skip the three user confirmations below and the closing `Ask`** when the task file is at status
+`🔍 Reviewed`, its Requirements hold ACs, and its Design holds Module Design (`draft-prd`
+Phase 3.5). That plan already carries those decisions, so take the interface and the behaviour list
+from it. Still identify the business rules in scope, and still confirm the version string. Ask only
+for what the plan lacks.
+
 - [ ] Confirm with the user what interface changes are needed
 - [ ] Confirm which behaviours to test — critical paths before edge cases
 - [ ] Write behaviours as user journeys: `As a [role], I want to [action], so that [benefit]`

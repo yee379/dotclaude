@@ -23,6 +23,16 @@ environment does it land in first?
 **Pass 2 is informational:** performance · error handling · Kubernetes · GraphQL · test coverage ·
 code quality.
 
+As the merge gate (`prd-workflow` § Opening a PR), walk Pass 1 plus each Pass 2 section the diff
+touches — performance for query changes, error handling for new error paths, Kubernetes for
+manifests, GraphQL for resolvers, test coverage for new code paths. Walk all of Pass 2 only on
+request. A Pass 2 finding never blocks, so walking a section the diff does not touch adds latency
+and no safety.
+
+**Re-run after BLOCKED:** confirm each prior blocking finding is fixed, then walk Pass 1 over only
+the lines changed since the reviewed commit (`git diff <reviewed-sha>..HEAD`). Do not re-walk the
+unchanged diff. A new blocking defect in the changed lines still blocks.
+
 ---
 
 ## Pass 1: Critical
@@ -210,6 +220,11 @@ consistent with the surrounding codebase? Comments explaining *why*, not *what*?
 
 ## Output
 
+**Verify before reporting.** Before writing a `[CRITICAL]` or `[WARNING]` line, re-read the
+flagged lines once more and confirm the failure scenario actually triggers against this code — not
+a pattern that merely resembles one of the examples above. A finding that doesn't survive that
+check is dropped, not downgraded to `[INFO]`.
+
 ```
 [SEVERITY] file:line — Problem description
 Fix: Specific recommended fix
@@ -219,12 +234,13 @@ Fix: Specific recommended fix
 discuss to defer · `[INFO]` worth noting, can be follow-up.
 
 ```
-Review: N issues — X critical, Y warnings, Z informational
+Review @ <short-sha>: N issues — X critical, Y warnings, Z informational
 ```
 
 ## Merge gate
 
-Before approving any PR touching production paths, confirm the Pass 1 sections were walked and:
+Before approving any PR touching production paths, confirm the Pass 1 sections were walked and
+each line below holds wherever the diff touches it:
 
 - [ ] No hardcoded secrets; all SQL parameterised
 - [ ] Auth + authz on protected endpoints

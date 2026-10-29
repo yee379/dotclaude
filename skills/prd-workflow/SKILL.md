@@ -199,14 +199,27 @@ questions first, updating the file → then create the branch and **immediately*
 
 ### Opening a PR
 
-Set `🏁 Implementation Done` when all checklist items are ticked. Before raising the PR, run
-`/code-review` against the diff — status becomes `🧪 Code Review` while it runs, mirroring
-`/board-review`'s plan-time gate.
+Set `🏁 Implementation Done` when all checklist items are ticked. **Self-review the diff against
+the plan's ACs and Design section first** — confirm each AC concretely holds, remove debug or
+commented-out code, check the diff matches the Design section. Catch what you'd catch yourself for
+free; `/code-review`'s budget is for blind spots the author couldn't see, not misses a second look
+would have caught.
+
+Then run `/code-review` against the diff — status becomes `🧪 Code Review` while it runs,
+mirroring `/board-review`'s plan-time gate.
+
+**Review runs once per task, here.** Do not launch a reviewer agent after an individual slice or
+checklist item. The exception is a slice that ships as its own PR, which gets its own gate at its
+own `🏁 Implementation Done`. During implementation, the tests and the self-review above are the
+only checks between slices.
 
 - **CLEAR** → raise the PR, set `👀 PR Open` with the PR number, update `TODO.md`'s status and PR
   columns.
 - **BLOCKED** → back to `🔄 In Progress`; file each finding as a `### Problem:` entry in Problems
   & Solutions, same as any other implementation problem, and fix before re-running `/code-review`.
+- **BLOCKED twice in a row on the same task** → stop auto-retrying. Surface the repeated finding
+  to the user before a third attempt — a pattern resisting two fixes is resisting the approach,
+  not converging on one.
 
 Reference the task file in the PR:
 
