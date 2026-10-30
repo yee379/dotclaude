@@ -126,7 +126,9 @@ Improve quality while tests stay green. **Never refactor while RED** — get to 
 Candidates: **duplication** → extract · **long methods** → private helpers, keeping tests on the
 public interface · **shallow modules** → combine or deepen, so complexity lives behind simple
 interfaces · **feature envy** → move logic to where the data lives · **primitive obsession** →
-value objects · **existing code** the new code reveals as problematic.
+value objects. Report problems the new code reveals in existing code; do not refactor them
+(`/code-standards` § Scope discipline). Steps and rules: `/code-standards`
+`references/refactoring.md`.
 
 ### Step 4: Verify coverage
 

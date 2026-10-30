@@ -214,7 +214,8 @@ throw" or "it renders" — is it meaningful?
 
 Dead code introduced (unreachable branches, unused imports, commented-out blocks)? Magic numbers
 or strings without named constants? Functions over ~50 lines that could decompose? Naming
-consistent with the surrounding codebase? Comments explaining *why*, not *what*?
+consistent with the surrounding codebase? A business rule, validation, or constant copied instead
+of reused? Comments explaining *why*, not *what*?
 
 ---
 

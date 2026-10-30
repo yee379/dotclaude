@@ -202,6 +202,16 @@ export default tseslint.config(
   single-tool choice for formatting and basic linting on a new project, not yet a safe wholesale
   replacement for `typescript-eslint`'s type-aware rules on an existing one.
 
+## Comments
+
+TypeScript types carry the types, so TSDoc states only what they cannot: units, ranges, side
+effects, thrown errors. Omit `@param name - the name` and `@returns` lines that repeat the
+signature. Keep `@deprecated`, and name the replacement.
+
+Suppress a type error with `// @ts-expect-error <reason>`, never `@ts-ignore`. `@ts-expect-error`
+fails once the error is gone, so the suppression cannot go stale. Enforce with
+`@typescript-eslint/ban-ts-comment`.
+
 ## Testing & Anti-Patterns
 
 - Vitest vs. Jest: Vitest leads on satisfaction and is the default for new Vite-ecosystem

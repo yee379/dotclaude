@@ -114,6 +114,29 @@ async def managed_client(url: str):
         await client.close()
 ```
 
+### Docstrings
+
+Type hints carry the types, so a docstring states only what they cannot: units, side effects,
+raised exceptions, ordering. Write one summary line. Add `Args:` or `Returns:` only when a value
+needs a unit or a constraint. Skip the docstring when the name and signature say everything.
+
+```python
+# BAD: repeats the signature
+def retry_delay(attempt: int) -> float:
+    """Return the retry delay.
+
+    Args:
+        attempt: The attempt.
+
+    Returns:
+        The delay.
+    """
+
+# GOOD: says what the signature cannot
+def retry_delay(attempt: int) -> float:
+    """Seconds to wait before `attempt` (1-based), with full jitter, capped at 30."""
+```
+
 ---
 
 ## Async Patterns

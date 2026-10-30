@@ -20,7 +20,10 @@ commented, consistent formatting.
 **KISS** — the simplest solution that works. No over-engineering, no premature optimisation.
 Understandable beats clever.
 
-**DRY** — extract common logic, reuse components, share utilities. No copy-paste programming.
+**DRY** — every piece of knowledge has one authoritative home: a business rule, a validation, a
+constant, a schema, a query, an error message. Extract a second copy of the same knowledge at once,
+because copies drift apart. No copy-paste programming. Similar-looking code that encodes different
+knowledge is not duplication (§ Rule of Three).
 
 **YAGNI** — don't build before it's needed. Avoid speculative generality; add complexity when
 required, refactor when it arrives.
@@ -69,6 +72,12 @@ caller still broken. Fix it once, where all callers route through.
   no config for a value that never changes.
 - No boilerplate, no scaffolding "for later". Later can scaffold for itself.
 - Deletion over addition. Boring over clever; clever is what someone decodes at 3am.
+- No wrapper that only delegates. No parameter, export, or import that nothing uses.
+- No check for a state the types or the caller already rule out. Validate at trust boundaries, not
+  between your own functions.
+- Comment only what the code cannot say, and delete commented-out code (`references/comments.md`).
+- After an implementation pass, cut what carries nothing. The cleanup pass is
+  `/multi-agent-handbook` § 4.
 - Fewest files possible. Shortest working diff wins, but only once you understand the problem.
   The smallest change in the wrong place isn't lazy, it's a second bug.
 - Complex request? Ship the lazy version and question it in the same response: "Did X; Y covers
@@ -148,9 +157,10 @@ tests too.
 | Timeouts, retries, idempotency, error context, logging | `references/failure-paths.md` |
 | Time, money, ordering, text, absence, config, resources | `references/correctness.md` |
 | Schema design, migrations, backfills | `references/database.md` |
+| Refactoring: when, safe steps, DRY, control flow | `references/refactoring.md` |
 
 Load the matching reference before you write an outbound call, a retry, a queue consumer, a
-timestamp, a money value, a list endpoint, or a migration.
+timestamp, a money value, a list endpoint, a migration, or a refactor.
 
 ## Scope discipline
 
@@ -170,8 +180,10 @@ a win. Never minimize line count as a goal in itself.
 
 - **Deep modules.** A simple interface hiding real work beats a thin wrapper that exposes its
   internals. Fewer, deeper modules over many shallow ones (Ousterhout).
-- **Rule of Three.** Tolerate duplication through the second occurrence; extract on the third.
-  Abstracting on the first or second usually locks in the wrong shape (Fowler).
+- **Rule of Three.** For similar-looking code that encodes different knowledge, tolerate the
+  duplication through the second occurrence and extract on the third. Abstracting on the first or
+  second usually locks in the wrong shape (Fowler). It does not apply to duplicated knowledge
+  (§ Principles, DRY).
 - **Tidy what you change.** Clean up the lines your change already touches, in the same change —
   not a separate cleanup pass. Leave the rest of the file as found (§ Scope discipline).
 - **Scope review findings.** When a review flags gaps, fix what breaks correctness or the stated

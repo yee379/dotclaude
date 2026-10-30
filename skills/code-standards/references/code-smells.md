@@ -16,7 +16,7 @@ function processMarketData() {
 }
 ```
 
-## Deep Nesting (5+ levels)
+## Deep Nesting (more than 4 levels)
 
 ```typescript
 // ❌ BAD
