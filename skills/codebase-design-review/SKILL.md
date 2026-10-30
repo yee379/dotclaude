@@ -100,7 +100,7 @@ looks like for *this* plan.
 > "7/10 — good interaction descriptions, but missing empty states, error states, and responsive behaviour."
 
 **0B. DESIGN.md status.** Exists → "All design decisions will be calibrated against your stated
-design system." Absent → "No design system found. Recommend running /design-consultation first.
+design system." Absent → "No design system found. Recommend creating a DESIGN.md first.
 Proceeding with universal design principles."
 
 **0C. Existing leverage.** Which UI patterns, components, or decisions already in the codebase
@@ -158,7 +158,7 @@ decisions.
 ### 5. Design System Alignment
 Does the plan align with DESIGN.md? **To 10:** annotate with specific tokens and components; flag
 any new component against the existing vocabulary. No DESIGN.md → flag the gap and recommend
-`/design-consultation`.
+creating one.
 
 ### 6. Responsive & Accessibility
 Does the plan specify mobile/tablet, keyboard nav, screen readers? **To 10:** per-viewport specs —

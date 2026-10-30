@@ -134,7 +134,7 @@ review the new entry for voice — under rule 1 above, which is absolute.
 - Rewrite any entry that reads like a commit message.
 - Internal/contributor changes go in a separate `### For contributors` subsection.
 - Auto-fix minor voice adjustments; use AskUserQuestion if a rewrite would alter meaning, or if an
-  entry looks wrong or incomplete. The entry was written by `/ship` from the real diff and commit
+  entry looks wrong or incomplete. The entry was written from the real diff and commit
   history — it is the source of truth, and you are polishing prose, not rewriting history.
 
 ---
@@ -156,7 +156,8 @@ Canonical format is `/prd-workflow`'s: a `TODO.md` priority index plus task file
 `todo/<n>-<slug>.md`. If neither exists, skip.
 
 1. **Completed but unmarked:** cross-reference the diff against `todo/*.md` files at `🔄 In
-   Progress` or `👀 In Review`. Where clearly completed by this branch, set status `✅ Done`, set
+   Progress`, `🏁 Implementation Done`, `🧪 Code Review`, or `👀 PR Open`. Where clearly completed by
+   this branch, set status `✅ Complete` plus its release (or `(no release)`), set
    `**Shipped:**` to today, and tick remaining checklist items. Be conservative — clear diff
    evidence only.
 2. **Sync `TODO.md`** for every status change (status column, PR column if missing). `TODO.md`

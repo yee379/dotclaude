@@ -35,6 +35,8 @@ See `/multi-agent-handbook` Section 1 for the full model routing matrix. Summary
 - haiku: classification, boilerplate transforms, narrow edits, git operations
 - sonnet: implementation and refactors, default model, everything else
 - opus: architecture, root-cause analysis, troubleshoot, multi-file invariants, research, reviews, planning
+- Exception: `board-review`'s platform board runs capacity, ops, eng, and doc reviewers at sonnet.
+  See `board-review/references/platform-board.md`.
 
 ## Session Strategy
 

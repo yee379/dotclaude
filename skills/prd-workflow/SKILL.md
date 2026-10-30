@@ -43,9 +43,9 @@ Numbering is sequential and never reused; slugs are kebab-case, max 5 words. Tas
 
 | # | Title | Priority | Status | Provenance | Reference | Branch | PR |
 |---|-------|----------|--------|------------|-----------|--------|----|
-| [001](todo/001-user-authentication.md) | User authentication | 🔴 P0 | ✅ Done `1.2.0` | original backlog | — | feat/user-auth | #42 |
+| [001](todo/001-user-authentication.md) | User authentication | 🔴 P0 | ✅ Complete `1.2.0` | original backlog | — | feat/user-auth | #42 |
 | [002](todo/002-photo-upload.md) | Photo upload | 🟠 P1 | 🔄 In Progress | Security review 2026-08-21 | [#001](todo/001-user-authentication.md) | feat/photo-upload | #51 |
-| [003](todo/003-namespace-strategy.md) | Namespace strategy | 🟡 P2 | ✅ Done (no release) | #002 closeout | — | — | — |
+| [003](todo/003-namespace-strategy.md) | Namespace strategy | 🟡 P2 | ✅ Complete (no release) | #002 closeout | — | — | — |
 
 **Summary:** 2 done · 1 in progress · 0 open
 ```
@@ -62,7 +62,7 @@ goes per row instead.
 "— shipped in X, but note Y", that belongs in the task file.
 
 **Status** carries the release the task shipped under, in backticks, for every terminal status
-(`✅ Merged` / `✅ Done` / `🚀 Deployed` / `🚀 Applied` / `✅ Shipped`): `🚀 Deployed \`0.14.0\``.
+(`✅ Merged` / `✅ Complete` / `🚀 Deployed` / `🚀 Applied`): `🚀 Deployed \`0.14.0\``.
 A terminal status with no release — cluster config, manifests, or docs only — is marked
 `(no release)`, so a missing version is distinguishable from a forgotten one. Non-terminal
 statuses carry no version.

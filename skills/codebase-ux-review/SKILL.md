@@ -139,7 +139,7 @@ sets FAIL on its own.** FAIL means exactly one thing: a blocking UX defect you c
 by amendment, or one left open for a human.
 
 Two reasons that matters. `/board-review` already starts another round for any amendment, so using
-FAIL to mean "re-score me next round" double-counts. And `references/codebase-board.md` maps any
+FAIL to mean "re-score me next round" double-counts. And `board-review/references/codebase-board.md` maps any
 reviewer FAIL to a whole-board **BLOCKED** verdict, sending the task back to `⬜ Open`.
 
 So a plan you scored 4.8 and then fixed is a plan that **needed** this review, not one that failed

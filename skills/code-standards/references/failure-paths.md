@@ -1,8 +1,9 @@
 # Failure paths
 
 > Examples are TypeScript and Python. The principles are language-agnostic. Plan-time review of
-> the same ground is `/codebase-eng-review` § 5 and § 6, with `references/resilience-review.md` and
-> `references/observability-review.md`. Load those for the full checklists.
+> the same ground is `/codebase-eng-review` § 5 and § 6, with
+> `codebase-eng-review/references/resilience-review.md` and
+> `codebase-eng-review/references/observability-review.md`. Load those for the full checklists.
 
 Apply this when the code makes an outbound call, consumes a queue, handles a webhook, runs on a
 schedule, retries, or accepts a mutation that a client can submit twice. Code that does none of

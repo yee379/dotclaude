@@ -140,8 +140,8 @@ $B perf
 ```
 
 **Auth detection:** after the first navigation, `$B url`. If it contains `/login`, `/signin`,
-`/auth`, or `/sso`, AskUserQuestion: "This site requires authentication. Want to import cookies
-from your browser? Run `/setup-browser-cookies` first if needed."
+`/auth`, or `/sso`, AskUserQuestion: "This site requires authentication. Sign in first, or skip the
+authenticated pages?"
 
 **Load `references/design-checklist.md`** (10 categories, ~80 items) before starting this phase.
 
