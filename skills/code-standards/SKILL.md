@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: Language-agnostic coding standards — minimal-code discipline (the ladder), naming, immutability, error handling, type safety, API design, file organisation, comments, and code smells. Use when starting a module, reviewing for maintainability, refactoring to convention, or deciding how much code to write.
+description: Language-agnostic coding standards — minimal-code discipline (the ladder), naming, immutability, error handling, failure paths, correctness pitfalls, database migrations, type safety, API design, file organisation, comments, and code smells. Use when starting a module, reviewing for maintainability, refactoring to convention, or deciding how much code to write.
 origin: ECC
 ---
 
@@ -145,6 +145,12 @@ tests too.
 | When to comment, and doc-comment patterns | `references/comments.md` |
 | Query shape and result bounding | `references/performance.md` |
 | Before/after examples of each anti-pattern | `references/code-smells.md` |
+| Timeouts, retries, idempotency, error context, logging | `references/failure-paths.md` |
+| Time, money, ordering, text, absence, config, resources | `references/correctness.md` |
+| Schema design, migrations, backfills | `references/database.md` |
+
+Load the matching reference before you write an outbound call, a retry, a queue consumer, a
+timestamp, a money value, a list endpoint, or a migration.
 
 ## Scope discipline
 
@@ -210,3 +216,4 @@ Load the one that matches the code you are writing.
 | React | `/react-patterns` | `/js-ts-patterns`, `/graphql-patterns` |
 | GraphQL | `/graphql-patterns` | `/security-review` for resolver auth |
 | Kubernetes manifests, Helm | `/k8s-deploy` | `/twelve-factor-standards` |
+| Bash, Makefile | `/shell-patterns` | `/k8s-deploy` for deploy targets |

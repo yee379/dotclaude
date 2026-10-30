@@ -16,26 +16,30 @@ for (const item of items) result.push(transform(item))
 ## Error Handling
 
 ```typescript
-// ✅ GOOD: Comprehensive error handling
+// ✅ GOOD: explicit timeout, status check, cause preserved
 async function fetchData(url: string) {
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, { signal: AbortSignal.timeout(5_000) })
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`)
     }
     return await response.json()
   } catch (error) {
-    console.error('Fetch failed:', error)
-    throw new Error('Failed to fetch data')
+    throw new Error(`Failed to fetch ${url}`, { cause: error })
   }
 }
 
-// ❌ BAD: No error handling
+// ❌ BAD: no timeout, no status check
 async function fetchData(url) {
   const response = await fetch(url)
   return response.json()
 }
+
+// ❌ BAD: drops the cause and logs at every layer that rethrows
+//   catch (error) { console.error('Fetch failed:', error); throw new Error('Failed to fetch data') }
 ```
+
+Timeouts, retries, idempotency, and logging: `failure-paths.md`.
 
 ## Async/Await
 
