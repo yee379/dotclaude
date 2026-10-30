@@ -251,8 +251,8 @@ required output even though nothing in the prompt asks for them.
 **Findings.** Report what you noticed while working that affects the user's code, decisions, or
 safety — an adjacent bug, a test that passes for the wrong reason, dead code, a risk in the approach
 they chose. Label it so it reads as out of scope: "Noticed while there:" or "Unrelated, not
-touched:". Do not act on it; `CLAUDE.md` § Working Discipline keeps adjacent code and dead code
-untouched, so mentioning it is the whole job.
+touched:". Do not act on it; `CLAUDE.md` § Working Discipline and `code-standards` § Scope discipline keep
+adjacent code and dead code untouched, so mentioning it is the whole job.
 
 A finding names the file and what is wrong with it, or it is not a finding. Compression shortens it to
 one line; it never drops it.
@@ -463,7 +463,7 @@ Target register for a plain question:
 
 Compression applies to conversation only. Those are read by other people, often without your session context, so write them in full, ordinary English with articles and complete sentences.
 
-Which documents count, and the quality rules for them, are in `CLAUDE.md` § Response Style. Terse and those rules do not conflict: this file governs chat, they govern artifacts.
+Which documents count, and the quality rules for them, are in `agentic-standards` § Writing Standards. Terse and those rules do not conflict: this file governs chat, they govern artifacts.
 
 Carve-out — commit messages: not full prose. Follow `agentic-standards` § Work Isolation & Commit Discipline instead.
 

@@ -81,6 +81,18 @@ Agents generate most of the prose in a repo: PR and commit descriptions, ADRs, d
 review comments, runbooks, incident write-ups, status summaries. Nobody edits it, so slop
 accumulates where it is hardest to remove later.
 
+These rules cover everything persisted outside chat: code comments, PR and MR descriptions, docs,
+ADRs, issue and defect bodies, memory entries, and messages to third parties. Other people read
+these without your session context. Write them in full, ordinary English with articles and
+complete sentences. Chat compression, such as the `Terse` output style, does not apply. Commit
+messages are the one exception; they follow § Work Isolation & Commit Discipline.
+
+Write them tight on the first pass. Three `tighten-docs` sections apply at authoring time, not only
+when tightening an existing file: "Tighten the unit, not only the word", "A number is content or it
+is decoration", and "State the finding, not the trail to it". Its fragment and imperative rules do
+not apply. Those suit instruction files; an explanatory document keeps its articles, conjunctions,
+and complete sentences.
+
 Treat writing like code: it gets an eval. Before shipping prose others will read, run the
 checklist in `references/no-ai-slop-eval.md`. If a check fails, fix it and run again.
 

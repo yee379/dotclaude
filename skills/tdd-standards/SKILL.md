@@ -40,8 +40,9 @@ WRONG (horizontal):          RIGHT (vertical):
 ### 2. Coverage
 
 **100% target** across unit + integration + E2E, and **extended, not just maintained** — when
-touching existing code, ask what business rules in the area are untested and add them before
-moving on. A PR that adds a feature but leaves adjacent untested domain logic is incomplete.
+touching existing code, ask what business rules in the area are untested. Test the ones the
+change alters. List the rest as follow-ups in the report; do not add them to this PR
+(`/code-standards` § Scope discipline).
 
 Pragmatic exceptions are allowed — generated code, third-party adapters, trivial boilerplate — but
 every exclusion is explicit and justified in coverage config, never silent.
@@ -77,7 +78,8 @@ for what the plan lacks.
 - [ ] Write behaviours as user journeys: `As a [role], I want to [action], so that [benefit]`
 - [ ] **Identify the business rules in scope** — domain constraints, calculations, state machines,
       authorisation checks. Test these even when they seem obvious
-- [ ] **Scan existing tests for adjacent untested business logic** and add it to the list
+- [ ] **Scan existing tests for adjacent untested business logic** and list it as a follow-up, not
+      a test to write in this task
 - [ ] Get user sign-off on the list
 - [ ] **If the plan calls for a version bump** — a behaviour or surface change, a removed
       endpoint, anything the project's version-history convention would log — confirm the exact
@@ -216,4 +218,4 @@ npm test && npm run lint   # pre-commit
 - Unit tests run in under 30s; E2E covers the critical flows
 - **Business logic explicitly covered** — domain rules, state transitions, authorisation checks,
   and invariants each have at least one test
-- **Adjacent untested logic addressed** before the PR closes
+- **Adjacent untested logic listed** as follow-ups in the report

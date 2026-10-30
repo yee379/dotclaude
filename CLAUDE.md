@@ -17,10 +17,7 @@
 ## Working Discipline
 
 - Don't assume or guess silently: stop and ask clarifying questions if anything is ambiguous instead of running with wrong assumptions.
-- Don't overcomplicate: write the minimum code needed; avoid speculative features, config systems, or single-use abstractions.
-- Don't touch adjacent code: never "improve" neighboring formatting, comments, or clean up adjacent code that wasn't part of the direct request.
-- Don't refactor unbroken things: leave working code alone unless it is directly tied to the assigned task.
-- Don't delete pre-existing dead code: if you spot unrelated dead code, mention it to the user, but do not delete it on your own.
+- Change only what the request names. Report adjacent problems you notice; do not fix them. Code specifics: `code-standards` § Scope discipline.
 
 ## Response Style
 
@@ -38,20 +35,9 @@ baseline rules live here instead.
   stay exact. Code, error strings, paths, and commands are verbatim.
 - Clarity wins over brevity whenever they conflict.
 
-**Write normal prose for anything persisted outside chat** — code, comments, PR and MR
-descriptions, docs, ADRs, issue and defect bodies, memory entries, and messages to third
-parties. Other people read those without your session context. Quality rules for them are in
-`agentic-standards/references/no-ai-slop.md`, and `agentic-standards/references/technical-prose.md`
-covers generating one from scratch — tense, marking a fact as verified or assumed, and keeping
-the session out of the document. Write them tight on the first pass: the `tighten-docs` skill's
-test for a decorative number and its rule against citation chains apply at authoring time, not
-only when tightening a file that already exists. Its fragment and imperative rules do not — those
-are for instruction files, and an explanatory document keeps articles, conjunctions, and complete
-sentences.
-
-**Exception: commit messages.** Ultra terse always, per `agentic-standards` § Work Isolation &
-Commit Discipline — one line, imperative, conventional-commit prefix, subject only, no body
-unless the change is irreversible or high-risk.
+**Anything persisted outside chat** is not governed by these rules, and chat compression does not
+apply to it. Write it per `agentic-standards` § Writing Standards. Commit messages follow
+`agentic-standards` § Work Isolation & Commit Discipline.
 
 **Suspend brevity** for security warnings, irreversible-action confirmations, and multi-step
 sequences where dropped conjunctions risk misordering. Write those in full sentences.
@@ -63,11 +49,8 @@ The `Terse` output style applies stronger compression to the main conversation. 
 
 When the user's intent matches a pattern below, invoke the listed skill via the Skill tool **before** responding. Apply judgment — these are intent patterns, not rigid keyword triggers. For platform/infra intents (k8s, cluster, Helm, namespace, workload), prefer the platform-* variant; for software/feature intents, prefer the codebase-* variant.
 
-**Deploy intents:** convention is a project-local, directory-scoped skill named `deploy-*` (e.g.
-`deploy-ai-playground`) living in that project's own `.claude/skills/` — it carries the project's
-actual Makefile targets, environments, and gates. It shows up in the skill listing with a path
-prefix. If one exists for the repo you're in, load it — most specific wins. Fall back to
-`k8s-deploy` / `prod-release` only when no project-local `deploy-*` skill exists.
+**Deploy intents:** a project-local `deploy-*` skill (listed with a path prefix) wins over
+`k8s-deploy` and `prod-release`. Load it first when the repo has one.
 
 | Intent | Skill / Tool |
 |---|---|
@@ -89,5 +72,6 @@ prefix. If one exists for the repo you're in, load it — most specific wins. Fa
 | Close out a task, update docs/CHANGELOG after merging | `closeout-prd` |
 | Audit or improve skills, "skill stocktake" | `skill-stocktake` |
 | Tighten or shorten an existing document on disk, "tighten this README" | `tighten-docs` |
+| Commit, open a PR or MR, write an ADR, an issue body, or any document another person will read | `agentic-standards` |
 | "what did we decide", "last time", "do you remember", prior decisions or context, session start on a known project | `mcp__mempalace__mempalace_search` (keywords only, not a sentence) |
 | Save an insight, decision, or key finding to memory | `mcp__mempalace__mempalace_add_drawer` |

@@ -125,7 +125,7 @@ The rest of this skill is a file operation: back up, check the extension, skip w
 tight. Those steps have no meaning for a document being written for the first time. What does
 carry to authoring is § Tighten the unit, not only the word, § A number is content or it is
 decoration, § State the finding, not the trail to it, and the two paragraphs above — cited from
-`CLAUDE.md` § Response Style as standards that apply on the first pass.
+`agentic-standards` § Writing Standards as standards that apply on the first pass.
 
 ## Tighten the unit, not only the word
 

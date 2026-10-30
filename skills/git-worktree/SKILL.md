@@ -34,7 +34,7 @@ branches from local `HEAD`. Prefer the default — branching off `origin/main` a
 whatever is uncommitted or unpushed locally.
 
 `EnterWorktree` is gated: it fires only when the user asks for a worktree or when `CLAUDE.md` or a
-memory instructs it. This skill alone does not authorize it. Check `CLAUDE.md` § Working Discipline
+memory instructs it. This skill alone does not authorize it. Check `CLAUDE.md`
 for a standing instruction; if there is none, ask the user before calling it.
 
 **Plain git, for parallel agents and anything outside the session.**

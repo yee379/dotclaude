@@ -9,8 +9,8 @@ origin: ECC
 Universal standards for starting a project or module, reviewing for maintainability, refactoring
 to convention, setting up lint/format/type-check rules, or onboarding contributors.
 
-Language-agnostic. Reference examples are TypeScript-flavoured; `/python-patterns` and
-`/react-patterns` carry language and framework depth.
+Language-agnostic. Reference examples are TypeScript-flavoured; language and framework depth lives
+in the skills under § Related skills.
 
 ## Principles
 
@@ -146,6 +146,16 @@ tests too.
 | Query shape and result bounding | `references/performance.md` |
 | Before/after examples of each anti-pattern | `references/code-smells.md` |
 
+## Scope discipline
+
+Change what the task names. Nothing else.
+
+- Adjacent code stays as found — its formatting, comments, naming, and neighbouring functions.
+- Working code outside the task stays unrefactored.
+- Pre-existing dead code stays. Report it; do not delete it.
+- A problem in adjacent code goes in the report, not the diff.
+- A root-cause fix that edits every caller is in scope, because the task is the bug.
+
 ## Reduce Complexity
 
 Complexity comes from dependencies and obscurity, not line count — a shorter file that's harder to
@@ -156,8 +166,8 @@ a win. Never minimize line count as a goal in itself.
   internals. Fewer, deeper modules over many shallow ones (Ousterhout).
 - **Rule of Three.** Tolerate duplication through the second occurrence; extract on the third.
   Abstracting on the first or second usually locks in the wrong shape (Fowler).
-- **Tidy as you touch.** Leave a file clearer than found, in the same change — not a separate
-  cleanup pass (Boy Scout Rule).
+- **Tidy what you change.** Clean up the lines your change already touches, in the same change —
+  not a separate cleanup pass. Leave the rest of the file as found (§ Scope discipline).
 - **Scope review findings.** When a review flags gaps, fix what breaks correctness or the stated
   requirement. Extra abstraction layers, defensive branches for cases that can't happen, and
   speculative config suggested by a reviewer are optional, not findings to chase — chasing all of
@@ -188,4 +198,15 @@ Also watch for magic numbers, dead code, and inconsistent naming. Examples in
 
 - `/search-first` — answers ladder rungs 2–5 before you write custom code.
 - `/tdd-standards` — testing standards; authoritative for product code.
-- `/python-patterns`, `/react-patterns` — language and framework specifics.
+
+### Language and framework skills
+
+Load the one that matches the code you are writing.
+
+| Working in | Skill | Pairs with |
+|---|---|---|
+| JavaScript, TypeScript | `/js-ts-patterns` | `/react-patterns` for React |
+| Python | `/python-patterns` | `/twelve-factor-standards` for services |
+| React | `/react-patterns` | `/js-ts-patterns`, `/graphql-patterns` |
+| GraphQL | `/graphql-patterns` | `/security-review` for resolver auth |
+| Kubernetes manifests, Helm | `/k8s-deploy` | `/twelve-factor-standards` |
