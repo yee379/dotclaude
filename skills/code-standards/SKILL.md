@@ -22,20 +22,18 @@ Understandable beats clever.
 
 **DRY** — every piece of knowledge has one authoritative home: a business rule, a validation, a
 constant, a schema, a query, an error message. Extract a second copy of the same knowledge at once,
-because copies drift apart. No copy-paste programming. Similar-looking code that encodes different
-knowledge is not duplication (§ Rule of Three).
+because copies drift apart. Similar-looking code that encodes different knowledge is not
+duplication (§ Reduce Complexity).
 
 **YAGNI** — don't build before it's needed. Avoid speculative generality; add complexity when
 required, refactor when it arrives.
 
-The ladder below is how KISS, DRY, and YAGNI get applied in practice.
+The ladder applies KISS, DRY, and YAGNI.
 
 ## Build the least code that works
 
-Do things efficiently, not carelessly. Each action needs a purpose. Do not over-engineer. The best
-code is the code never written.
-
-No drift back to over-building. This is a reflex, not an occasional review pass.
+Do things efficiently, not carelessly. The best code is the code never written. Apply this as a
+reflex, not an occasional review pass.
 
 ### The ladder
 
@@ -64,7 +62,7 @@ has to touch.
 A report names a symptom. Before you edit, grep every caller of the function you're about to
 touch. The lazy fix *is* the root-cause fix: one guard in the shared function is a smaller diff
 than a guard in every caller, and patching only the path the ticket names leaves every sibling
-caller still broken. Fix it once, where all callers route through.
+caller still broken.
 
 ### Rules
 
@@ -78,29 +76,31 @@ caller still broken. Fix it once, where all callers route through.
 - Comment only what the code cannot say, and delete commented-out code (`references/comments.md`).
 - After an implementation pass, cut what carries nothing. The cleanup pass is
   `/multi-agent-handbook` § 4.
-- Fewest files possible. Shortest working diff wins, but only once you understand the problem.
-  The smallest change in the wrong place isn't lazy, it's a second bug.
+- Fewest files possible. Shortest working diff wins. The smallest change in the wrong place isn't
+  lazy, it's a second bug.
 - Complex request? Ship the lazy version and question it in the same response: "Did X; Y covers
   it. Need full X? Say so." Never stall on an answer you can default.
-- Two stdlib options, same size? Take the one that's correct on edge cases. Lazy means writing
-  less code, not picking the flimsier algorithm.
+- Two stdlib options, same size? Take the one that's correct on edge cases.
 - Mark deliberate simplifications that cut a real corner with a known ceiling (global lock, O(n²)
   scan, naive heuristic).
 - Hardware is never the ideal on paper: a real clock drifts, a real sensor reads off, a PCA9685
-  runs a few percent fast. Leave the calibration knob, not just less code. The physical world
-  needs tuning a minimal model can't see.
+  runs a few percent fast. Leave the calibration knob, not just less code.
 
 ### Output
 
 Code first. Then at most three short lines: what was skipped, when to add it. No essays, no
 feature tours, no design notes. If the explanation is longer than the code, delete the
-explanation. Every paragraph defending a simplification is complexity smuggled back in as prose.
+explanation.
 
 Pattern: `[code] → skipped: [X], add when [Y].`
 
 Explanation the user explicitly asked for (a report, a walkthrough, per-phase notes) is not debt.
-Give it in full. The rule is only against unrequested prose.
+Give it in full.
 
+FIXME(tighten-docs, 2026-10-29): confusion. The line below says this section does not govern how
+you talk, yet the section caps the explanation written beside code at three lines. Two readings:
+it is not a chat-style rule because the output style owns that, or it exempts everything except
+code. Left as written.
 This governs what you build, not how you talk.
 
 ### Intensity
@@ -127,9 +127,8 @@ security measures, accessibility basics, anything explicitly requested. If the u
 full version, build it and don't re-argue.
 
 Never be lazy about understanding the problem. The ladder shortens the solution, never the
-reading. Trace the whole thing first — every file the change touches, the actual flow — before
-picking a rung. Laziness that skips comprehension to ship a small diff is the dangerous kind: it
-dresses up as efficiency and ships a confident wrong fix. Read fully, then be lazy.
+reading. Laziness that skips comprehension to ship a small diff dresses up as efficiency and ships
+a confident wrong fix.
 
 ### Tests for lazy code
 
@@ -174,9 +173,8 @@ Change what the task names. Nothing else.
 
 ## Reduce Complexity
 
-Complexity comes from dependencies and obscurity, not line count — a shorter file that's harder to
-trace is not simpler, and a dense one-liner collapsing three decisions into unreadable code is not
-a win. Never minimize line count as a goal in itself.
+Complexity comes from dependencies and obscurity, not line count. A shorter file that's harder to
+trace is not simpler, and a dense one-liner that collapses three decisions is not a win.
 
 - **Deep modules.** A simple interface hiding real work beats a thin wrapper that exposes its
   internals. Fewer, deeper modules over many shallow ones (Ousterhout).
@@ -188,8 +186,7 @@ a win. Never minimize line count as a goal in itself.
   not a separate cleanup pass. Leave the rest of the file as found (§ Scope discipline).
 - **Scope review findings.** When a review flags gaps, fix what breaks correctness or the stated
   requirement. Extra abstraction layers, defensive branches for cases that can't happen, and
-  speculative config suggested by a reviewer are optional, not findings to chase — chasing all of
-  them is how over-engineering gets introduced after the fact.
+  speculative config suggested by a reviewer are optional, not findings to chase.
 
 ### Checkable limits
 
@@ -204,18 +201,15 @@ just to shave a line.
 | File length | 300 lines (100-500 band) | ESLint `max-lines` |
 | Cyclomatic / cognitive complexity | 10-20 per function | McCabe's original heuristic; SonarQube's Cognitive Complexity default (15) |
 
-These are long-standing convention, not a validated productivity study — cyclomatic complexity,
-cognitive complexity, and the maintainability index all correlate heavily with raw line count and
-are contested as predictors of real maintainability. Treat a crossed ceiling as a prompt to look,
-not a score to optimize — gaming one by collapsing logic into denser code defeats the point.
+These are long-standing convention, not a validated productivity study. Cyclomatic complexity,
+cognitive complexity, and the maintainability index correlate heavily with raw line count and are
+contested as predictors of real maintainability. Gaming a ceiling by collapsing logic into denser
+code defeats the point.
 
 Also watch for magic numbers, dead code, and inconsistent naming. Examples in
 `references/code-smells.md`.
 
 ## Related skills
-
-- `/search-first` — answers ladder rungs 2–5 before you write custom code.
-- `/tdd-standards` — testing standards; authoritative for product code.
 
 ### Language and framework skills
 
