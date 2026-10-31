@@ -61,8 +61,8 @@ sense carelessness"), Gebbia on trust between strangers.
 Step 0 > Interaction State Coverage > AI Slop Risk > Information Architecture > User Journey >
 everything else. **Never skip Step 0, interaction states, or AI slop.**
 
-**Global stop rule, applies to every pass:** when you find an issue, call AskUserQuestion — one
-issue per call, never batched, with a recommendation and WHY mapped to a specific instinct above.
+**Global stop rule, applies to every pass:** when you find an issue, call AskUserQuestion at the end
+of the pass, batching independent issues into one call, with a recommendation and WHY mapped to a specific instinct above.
 Do not proceed to the next pass until the user responds. If a pass has no issues, say so and
 move on.
 
@@ -76,7 +76,7 @@ git diff <base> --stat
 ```
 
 Read: the plan file (or branch diff) · `CLAUDE.md` for conventions · `DESIGN.md` if it exists (all
-decisions calibrate against it) · `TODOS.md` for design debt this plan touches.
+decisions calibrate against it) · `TODO.md` and `todo/` for design debt this plan touches.
 
 Map the plan's UI scope (pages, components, interactions), whether a DESIGN.md exists, existing
 design patterns to align with, and prior design reviews (`reviews.jsonl`). **Check git log for
@@ -167,7 +167,7 @@ landmarks, 44px minimum touch targets, and contrast requirements. Specify them i
 will not exist.
 
 ### 7. Unresolved Design Decisions
-Surface the ambiguities that will haunt implementation. One AskUserQuestion each, with
+Surface the ambiguities that will haunt implementation. Batch the independent ones into one AskUserQuestion call, with
 recommendation, WHY, and alternatives; edit the plan as each is decided.
 
 ```
@@ -193,7 +193,7 @@ with arch-review and eng-review. Additional rules here:
 
 - **"NOT in scope"** — design decisions considered and explicitly deferred, one-line rationale each.
 - **"What already exists"** — existing DESIGN.md, UI patterns, and components the plan should reuse.
-- **TODOS.md updates** — load `references/todo-capture.md` (in the `codebase-arch-review` skill
+- **Backlog updates** — load `references/todo-capture.md` (in the `codebase-arch-review` skill
   directory) and follow it. Design debt here means missing a11y, unresolved responsive behaviour,
   deferred empty states.
 
@@ -213,7 +213,7 @@ with arch-review and eng-review. Additional rules here:
 +--------------------------------------------------------------------+
 | NOT in scope         | written (___ items)                         |
 | What already exists  | written                                     |
-| TODOS.md updates     | ___ items proposed                          |
+| Backlog updates      | ___ items proposed                          |
 | Decisions made       | ___ added to plan                           |
 | Decisions deferred   | ___ (listed below)                          |
 | Overall design score | ___/10 → ___/10                             |

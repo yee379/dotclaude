@@ -287,11 +287,16 @@ design-reports/
     └── finding-NNN-{before,after}.png
 ```
 
-## Phase 11: TODOS.md
+## Phase 11: Backlog
 
-If the repo has one: add new deferred findings as TODOs with impact, category, and description;
-annotate fixed findings that were already listed with "Fixed by /design-review on {branch},
-{date}".
+If the repo has `TODO.md` and `todo/`: file each new deferred finding as a task per
+`/prd-workflow` § Creating a task. Set the priority from the finding's impact, write
+`design review {date}` as its provenance, and put the category and description in the problem
+statement. For a finding that is already tracked and now fixed, add "Fixed by /design-review on
+{branch}, {date}" to its task file and leave the status to `/prd-workflow`'s transitions.
+
+Never create `TODOS.md`. If the repo has neither `TODO.md` nor `todo/`, list the deferred findings
+in the Phase 10 report only.
 
 ---
 

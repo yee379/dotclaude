@@ -87,7 +87,7 @@ Before reviewing anything, answer these questions:
 1. **What existing code already partially or fully solves each sub-problem?** Can we capture outputs from existing flows rather than building parallel ones?
 2. **What is the minimum set of changes that achieves the stated goal?** Flag any work that could be deferred without blocking the core objective. Be ruthless about scope creep. For any new custom utility, helper, or integration — run `/search-first` to confirm no library already provides it before counting it as implementation work.
 3. **Complexity check:** If the plan touches more than 8 files or introduces more than 2 new classes/services, treat that as a smell and challenge whether the same goal can be achieved with fewer moving parts.
-4. **TODOS cross-reference:** Read `TODOS.md` if it exists. Are any deferred items blocking this plan? Can any deferred items be bundled into this PR without expanding scope? Does this plan create new work that should be captured as a TODO?
+4. **Backlog cross-reference:** Read `TODO.md` and the open task files in `todo/` if they exist. Are any deferred items blocking this plan? Can any deferred items be bundled into this PR without expanding scope? Does this plan create new work that should be captured as a task?
 
 5. **Completeness check:** Is the plan doing the complete version or a shortcut? With AI-assisted coding, the cost of completeness (100% test coverage, full edge case handling, complete error paths) is 10-100x cheaper than with a human team. Recommend the complete version where it's proportionate.
 
@@ -99,7 +99,7 @@ Always work through the full interactive review: one section at a time (Architec
 
 ## Review Sections (after scope is agreed)
 
-**Global stop rule — applies to every section below.** When you find an issue, call AskUserQuestion — one issue per call, never batched. Present options, state your recommendation, explain WHY, and map it to a specific engineering preference above. Do not proceed to the next section until all its issues are resolved. If a section has no issues, say so and move on. In subagent mode, suppress AskUserQuestion — write a structured `### Decision:` entry in `## Decisions Required` and continue with the best safe default.
+**Global stop rule — applies to every section below.** When you find an issue, call AskUserQuestion at the end of the section: batch independent issues into one call (up to four questions) and ask dependent issues in sequence. Present options, state your recommendation, explain WHY, and map it to a specific engineering preference above. Do not proceed to the next section until its issues are resolved. If a section has no issues, say so and move on. In subagent mode, suppress AskUserQuestion — write a structured `### Decision:` entry in `## Decisions Required` and continue with the best safe default.
 
 ### 1. Architecture review
 Evaluate:
@@ -218,7 +218,7 @@ absence, configuration and startup, resource lifecycle. State which sections you
 These are cheap to check and are found in production rather than in review — a missing pagination
 tiebreaker or a naive datetime produces no error, just wrong answers.
 
-**STOP.** One AskUserQuestion per finding, with `file:line` and the concrete wrong behaviour.
+**STOP.** Batch independent findings into one AskUserQuestion call, each with `file:line` and the concrete wrong behaviour.
 
 ### 8. Upgrade & transition path
 
@@ -254,9 +254,9 @@ Every plan review MUST produce a "NOT in scope" section listing work that was co
 ### "What already exists" section
 List existing code/flows that already partially solve sub-problems in this plan, and whether the plan reuses them or unnecessarily rebuilds them.
 
-### TODOS.md updates
+### Backlog updates
 Load `references/todo-capture.md` (in the `codebase-arch-review` skill directory) and follow it —
-one AskUserQuestion per TODO, never batched, never skipped.
+one grouped proposal for all TODOs, never skipped.
 
 ### Diagrams
 The plan itself should use ASCII diagrams for any non-trivial data flow, state machine, or processing pipeline. Additionally, identify which files in the implementation should get inline ASCII diagram comments — particularly Models with complex state transitions, Services with multi-step pipelines, and Concerns with non-obvious mixin behavior.
@@ -284,7 +284,7 @@ At the end of the review, fill in and display this summary so the user can see a
 - Upgrade & Transition Path: ___ (skipped — additive change / N gaps found)
 - NOT in scope: written
 - What already exists: written
-- TODOS.md updates: ___ items proposed to user
+- Backlog updates: ___ items proposed to user
 - Failure modes: ___ critical gaps flagged
 - Lake Score: X/Y recommendations chose complete option (ratio of decisions where the more complete/thorough option was selected over a shortcut; higher = more engineering rigour applied)
 

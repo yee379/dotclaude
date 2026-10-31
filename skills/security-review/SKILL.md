@@ -34,8 +34,11 @@ change.** A review that walks the checklists and finds nothing has usually faile
 
 1. **Enumerate before you check.** You cannot review an entrypoint you never listed. Step 1 is
    not skippable for a "small" change.
-2. **Absence of evidence is a finding.** Not "please confirm ownership is checked" but "no
-   ownership check found at `orders.py:88`". A box is ticked only with a `file:line` citation.
+2. **Report absence of evidence; do not skip it.** Write "no ownership check found at
+   `orders.py:88`", not "please confirm ownership is checked". It becomes a confirmed finding once
+   the control is required, absent on the effective path, and permits the stated consequence
+   (`severity-rubric.md`). Until then it is an unverified lead or a coverage gap. A box is ticked
+   only with a `file:line` citation.
 3. **Hunt suspiciously, report precisely.** Chase every lead; promote only what you can trace.
    Unconfirmed suspicions go to `## Unverified Leads` — never deleted, never inflated.
 4. **Assume the caller is hostile and already authenticated.** Most breaches are a valid account

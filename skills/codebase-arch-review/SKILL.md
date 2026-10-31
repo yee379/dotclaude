@@ -72,7 +72,7 @@ git diff $(git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>
 Read (if they exist):
 - `DESIGN.md` or `design-doc.md` — use as source of truth for problem statement and constraints
 - `ARCHITECTURE.md` — existing architectural decisions to avoid contradicting
-- `TODOS.md` — deferred architectural work that may be relevant
+- `TODO.md` and the open task files in `todo/` — deferred architectural work that may be relevant
 - `CLAUDE.md` — project conventions and technology choices
 - Domain glossary or ubiquitous language doc (`docs/glossary.md`, `GLOSSARY.md`, or equivalent) — if present, use its vocabulary throughout the review; flag where the plan introduces terminology that conflicts with or drifts from the established domain model (two names for the same concept often signals competing ownership and a misplaced boundary)
 
@@ -96,7 +96,7 @@ If the complexity check triggers, use AskUserQuestion to surface it before proce
 
 ## Review sections (after Step 0)
 
-**Global stop rule — applies to every section below:** When you find an issue, call AskUserQuestion — one issue per call, never batched. Present 2–3 options, state your recommendation, and explain WHY mapped to a specific architectural instinct. Do not proceed past a section until all its issues are resolved. In subagent mode, suppress AskUserQuestion — write a structured `### Decision:` entry in `## Decisions Required` and continue with the best safe default.
+**Global stop rule — applies to every section below:** When you find an issue, call AskUserQuestion at the end of the section: batch independent issues into one call (up to four questions) and ask dependent issues in sequence. Present 2–3 options, state your recommendation, and explain WHY mapped to a specific architectural instinct. Do not proceed past a section until its issues are resolved. In subagent mode, suppress AskUserQuestion — write a structured `### Decision:` entry in `## Decisions Required` and continue with the best safe default.
 
 ### 1. Service boundaries and data ownership
 
@@ -244,14 +244,14 @@ Architectural decisions considered and explicitly deferred, with one-line ration
 ### "What already exists" section
 Existing infrastructure, services, or patterns that the plan should reuse — and whether it does.
 
-### TODOS.md updates
-Load `references/todo-capture.md` and follow it — one AskUserQuestion per TODO, never batched.
+### Backlog updates
+Load `references/todo-capture.md` and follow it — one grouped proposal for all TODOs.
 
 ---
 
 ## CRITICAL RULE — How to ask questions
 
-Load `references/questioning-protocol.md` for the full protocol. In short: one issue per AskUserQuestion, 2-3 options, map reasoning to a specific instinct, label NUMBER+LETTER. In subagent mode, suppress AskUserQuestion — write to `## Decisions Required` instead.
+Load `references/questioning-protocol.md` for the full protocol. In short: batch independent issues per AskUserQuestion call, 2-3 options, map reasoning to a specific instinct, label NUMBER+LETTER. In subagent mode, suppress AskUserQuestion — write to `## Decisions Required` instead.
 
 ---
 
@@ -270,7 +270,7 @@ Operational topology: N issues found
 ADRs generated:       N (written to docs/adr/)
 NOT in scope:         written (N items)
 What already exists:  written
-TODOS.md updates:     N items proposed
+Backlog updates:      N items proposed
 ─────────────────────────────────────────────────────
 Innovation tokens:    N spent (N flagged as risky)
 Critical gaps:        N (failure modes with no test, no handling, silent)
