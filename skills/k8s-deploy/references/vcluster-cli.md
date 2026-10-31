@@ -48,8 +48,8 @@ KUBECONFIG=~/.kube/config.sdf-k8s01 \
 The config lives at `./infra/vclusters/<project>/vcluster.yaml`. Key sections: `controlPlane.distro`, `sync.toHost` (enable ingresses/PVCs/services), and `policies.resourceQuota`. Deploy or upgrade with:
 
 ```bash
-vcluster create prod --namespace vclusters-prod \
-  --values ./infra/vclusters/prod/vcluster.yaml --upgrade
+vcluster create <project> --namespace vclusters-<project> \
+  --values ./infra/vclusters/<project>/vcluster.yaml --upgrade
 ```
 
 ## KUBECONFIG conventions

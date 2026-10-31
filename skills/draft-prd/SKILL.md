@@ -459,7 +459,7 @@ verified manually, in staging, or by a command CI does not run.
 
 - [ ] Every AC-N re-verified against the applied change — not just once in staging — using its
       `Verified by` command
-- [ ] Capacity headroom verified post-deploy (no resource above 80%)
+- [ ] Capacity headroom verified post-deploy (no resource above 90%; every resource flagged above 75% has a recorded decision)
 - [ ] NetworkPolicy tested — permitted traffic works, denied traffic blocked
 - [ ] **Pre-change baseline recorded** — smoke test run before any apply
 - [ ] **Smoke tests pass** after each slice in staging (scripted, not manual)

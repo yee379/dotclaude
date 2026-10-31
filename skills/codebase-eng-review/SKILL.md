@@ -51,7 +51,7 @@ If you are running low on context or the user asks you to compress: Step 0 > Tes
 
 ## Cognitive Patterns — How Great Eng Managers Think
 
-These are not additional checklist items. They are the instincts that experienced engineering leaders develop over years — the pattern recognition that separates "reviewed the code" from "caught the landmine." Apply them throughout your review.
+These are not additional checklist items. Apply them throughout your review.
 
 1. **State diagnosis** — Teams exist in four states: falling behind, treading water, repaying debt, innovating. Each demands a different intervention (Larson, An Elegant Puzzle).
 2. **Blast radius instinct** — Every decision evaluated through "what's the worst case and how many systems/people does it affect?"
@@ -91,7 +91,7 @@ Before reviewing anything, answer these questions:
 
 5. **Completeness check:** Is the plan doing the complete version or a shortcut? Compare the actual cost of completeness (full test coverage, full edge case handling, complete error paths) with the shortcut's cost. Recommend the complete version where it's proportionate.
 
-If the complexity check triggers (8+ files or 2+ new classes/services), proactively recommend scope reduction via AskUserQuestion — explain what's overbuilt, propose a minimal version that achieves the core goal, and ask whether to reduce or proceed as-is. If the complexity check does not trigger, present your Step 0 findings and proceed directly to Section 1.
+If the complexity check triggers (more than 8 files or more than 2 new classes/services), proactively recommend scope reduction via AskUserQuestion — explain what's overbuilt, propose a minimal version that achieves the core goal, and ask whether to reduce or proceed as-is. If the complexity check does not trigger, present your Step 0 findings and proceed directly to Section 1.
 
 Always work through the full interactive review: one section at a time (Architecture → Code Quality → Tests → Performance → Resilience → Observability → Correctness → Upgrade) with at most 8 top issues per section. Sections 5–7 are each trigger-gated — state plainly when a trigger does not apply and move on rather than padding.
 
@@ -310,7 +310,7 @@ Check the git log for this branch. If there are prior commits suggesting a previ
 * NUMBER issues (1, 2, 3...) and LETTERS for options (A, B, C...).
 * Label with NUMBER + LETTER (e.g., "3A", "3B").
 * One sentence max per option. Pick in under 5 seconds.
-* After each review section, pause and ask for feedback before moving on.
+* After a review section that raised issues, ask per the global stop rule. A section with none moves on.
 
 ## Review Log
 

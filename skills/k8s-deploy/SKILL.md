@@ -81,10 +81,10 @@ feature branch
      │  passes
      ▼
 make render ENV=dev + make release ENV=dev
-     │  smoke tests pass (inside dev vcluster)
+     │  smoke tests pass (inside the dev namespace)
      ▼
 make render ENV=staging + make release ENV=staging
-     │  integration tests pass (inside staging vcluster)
+     │  integration tests pass (inside the staging namespace)
      ▼
 [PR approved + merged to main]
      │
@@ -93,7 +93,7 @@ make render ENV=prod + make release ENV=prod
      │  health check passes ──► ✗ make rollback ENV=prod ROLLBACK_SHA=<prev>
 ```
 
-Each environment is a separate vcluster with its own kubeconfig. Always run `make whoami ENV=prod` to confirm target before deploying.
+Each environment is a namespace in the project's vcluster, with its own kubeconfig. Always run `make whoami ENV=prod` to confirm target before deploying.
 
 ---
 

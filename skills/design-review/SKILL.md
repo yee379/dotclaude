@@ -257,7 +257,7 @@ DESIGN-FIX RISK:
   Each CSS-only file change:          +0%   (safe — styling only)
   Each JSX/TSX/component file change: +5%   per file
   After fix 10:                       +1%   per additional fix
-  Touching unrelated files:           +20%
+  Touching unrelated files:           +25%
 ```
 
 **Risk > 20% → STOP.** Show what you have done and ask whether to continue. **Hard cap: 30

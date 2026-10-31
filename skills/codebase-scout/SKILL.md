@@ -187,9 +187,9 @@ Then expand each: problem, why it matters, suggested fix, effort, dependencies. 
 
 Per accepted candidate: assign the next number from `TODO.md` → create `todo/<number>-<slug>.md`
 from the standard template, pre-filling Problem Statement (from "Problem" + "Why it matters"),
-Goals (1–2, from "Suggested fix"), priority, status `⬜ Open`, and
+Goals (1–2, from "Suggested fix"), priority, status `📋 Preparing`, and
 `> *Surfaced by /codebase-scout on <date> — <lens> lens*`. Leave Design and Implementation Plan as
-stubs for `/draft-prd`. Add the `TODO.md` row (priority, `⬜ Open`, branch `—`, PR `—`).
+stubs for `/draft-prd`. Add the `TODO.md` row (priority, `📋 Preparing`, branch `—`, PR `—`).
 
 ```
 Added to backlog:
