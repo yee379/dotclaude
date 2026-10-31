@@ -42,6 +42,9 @@ switch an input between modes during its lifetime. See https://react.dev/referen
 Derive values during render when they follow directly from props/state. Use effects for
 synchronization with external systems, with accurate dependencies and cleanup. Extract a custom
 hook when it encapsulates reusable behavior or a meaningful boundary, not merely to move lines.
+Call hooks unconditionally at the top level of a component or custom hook. Branch on an option
+instead of wrapping the call: `useQuery(ADMIN_QUERY, { skip: !isAdmin })`, never
+`if (isAdmin) { useQuery(ADMIN_QUERY) }`.
 
 Prefer the project's framework/data-fetching facility for remote data. For manual effect-based
 fetches, define loading/error/stale-data behavior and prevent obsolete requests from updating
@@ -56,7 +59,9 @@ A reducer is useful for complex transitions; simple local state does not need a 
 
 Keep state near its owners. Use context for suitable shared values; consider provider identity
 and update frequency. Preserve an existing Redux/Zustand/other store rather than migrating by
-preference. Do not add a global store for state already managed by a query cache or local form.
+preference. For new app-wide client state, default to Zustand over Redux unless the project's
+conventions differ. Do not add a global store for state already managed by a query cache or local
+form.
 
 For GraphQL, use `graphql-patterns` for API contracts and server behavior. Check the installed
 Apollo/urql version for hooks, skip behavior, optimistic updates, cache identity, and test helpers.

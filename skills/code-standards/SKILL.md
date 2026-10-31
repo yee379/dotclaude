@@ -97,11 +97,7 @@ Pattern: `[code] → skipped: [X], add when [Y].`
 Explanation the user explicitly asked for (a report, a walkthrough, per-phase notes) is not debt.
 Give it in full.
 
-FIXME(tighten-docs, 2026-10-29): confusion. The line below says this section does not govern how
-you talk, yet the section caps the explanation written beside code at three lines. Two readings:
-it is not a chat-style rule because the output style owns that, or it exempts everything except
-code. Left as written.
-This governs what you build, not how you talk.
+This caps the explanation beside code. Other chat follows the output style.
 
 ### Intensity
 

@@ -37,3 +37,12 @@ or MemPalace tool is available, or claim that spoken user preferences are necess
 
 After compaction, read the handoff and current source state. Continue the existing task and respect
 its accepted decisions; do not restart the interview or treat compaction as new authorization.
+
+## The reminder hook
+
+`suggest-compact.js` is registered in `settings.json` as a PreToolUse hook on Edit and Write. It
+counts those calls in `claude-tool-count.json` under the system temp directory, resets the count
+after 24 hours, and prints a stderr reminder at `COMPACT_THRESHOLD` calls (default 50) and every 25
+calls after that. It does not count Read, Bash, or other tools. The reminder is a prompt to look for
+a boundary, not evidence that compaction is needed. When it fires, check the boundary and write the
+handoff first.

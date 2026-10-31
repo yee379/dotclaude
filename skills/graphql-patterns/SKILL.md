@@ -17,13 +17,15 @@ contracts and consider null propagation on resolver errors. Use custom scalars o
 validation/serialization and client expectations. Read
 [references/schema-design.md](references/schema-design.md) for examples.
 
-Bound expensive or potentially large collections with pagination and maximum page sizes. Small
-intrinsically bounded lists may not need cursor pagination. Keep ordering and cursor semantics
+Paginate expensive or potentially large collections with Relay-style cursor connections and a
+maximum page size, unless the project's existing convention differs. Small intrinsically bounded
+lists may skip pagination. Keep ordering and cursor semantics
 stable; do not promise a totalCount if its cost cannot meet the requirements.
 
-Use input objects and mutation result/error shapes when they fit existing contracts. Payload
-validation errors and standard GraphQL errors are both valid designs; preserve compatibility and
-separate expected domain failures from unexpected server errors. Read
+Wrap mutation arguments in an input type and return the mutated object plus an `errors` list in
+the payload. Do not throw for validation failures. Where an existing contract already uses standard
+GraphQL errors, preserve it for compatibility. Separate expected domain failures from unexpected
+server errors. Read
 [references/mutations.md](references/mutations.md) and
 [references/error-handling.md](references/error-handling.md) as applicable.
 
@@ -50,8 +52,9 @@ Select controls for the deployment's trust/exposure model:
 - Bound operation cost, depth, aliases/batches, response size, page size, and execution time where
   they could amplify work. Rate limiting only HTTP requests may miss many operations in one request.
 - Authenticate/authorize sensitive actions and bound caller-triggered paid work.
-- Consider persisted operations/allowlists for controlled clients; evaluate public tooling needs
-  before disabling introspection. Introspection is not an authorization boundary.
+- Consider persisted operations/allowlists for controlled clients. Disable introspection in
+  production unless the project's public tooling needs it. Introspection is not an authorization
+  boundary.
 - Mask internal errors while preserving useful server diagnostics without secrets.
 - Cache only with identity/tenant-aware keys and explicit freshness semantics; avoid caching
   personalized results across users.
