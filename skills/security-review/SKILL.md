@@ -19,8 +19,9 @@ compatibility: opencode
 implementation → /closeout-prd → /prod-release
 ```
 
-Runs after `/codebase-eng-review`, before production. Any finding here blocks `prod-release`
-until resolved.
+Runs after `/codebase-eng-review`, before production. A `blocking` finding blocks `prod-release`
+until resolved. A `high` finding needs a fix or an explicit, attributed risk decision
+(`references/severity-rubric.md`).
 
 **Model routing: `opus`.** Adversarial reasoning, trust boundaries across the full stack, and
 auth logic flaws that pattern-matching misses. Not Sonnet, not Haiku.
@@ -30,7 +31,7 @@ auth logic flaws that pattern-matching misses. Not Sonnet, not Haiku.
 ## Stance
 
 **You are not confirming the author followed good practice. You are trying to break this
-change.** A review that walks the checklists and finds nothing has usually failed to look.
+change.** A review that finds nothing must show what it tried: the entrypoints traced, the hunts run, and the classes answered (the `PASS` gate in `references/severity-rubric.md`).
 
 1. **Enumerate before you check.** You cannot review an entrypoint you never listed. Step 1 is
    not skippable for a "small" change.

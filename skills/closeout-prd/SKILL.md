@@ -62,12 +62,17 @@ and user-forward, written for a smart person who has not seen the code.
 
 ## Step 1: Pre-flight & diff analysis
 
-If on the base branch, **abort**: "You're on the base branch. Run from a feature branch."
+Resolve the shipped range first. Use the PR number or commit range the user gives. On an unmerged
+feature branch, `<from>` is `$(git merge-base <base> HEAD)` and `<to>` is `HEAD`, with `<base>`
+resolved per `git-worktree` § Base branch. For a PR that landed as a squash or merge commit, or
+whose branch is deleted, `<from>` is `<sha>^1` and `<to>` is `<sha>`; `gh pr view <n> --json
+mergeCommit` finds the commit. If you are on the base branch and no PR or range is given, ask for
+one. Never guess `HEAD~N`.
 
 ```bash
-git diff <base>...HEAD --stat
-git log <base>..HEAD --oneline
-git diff <base>...HEAD --name-only
+git diff <from> <to> --stat
+git log <from>..<to> --oneline
+git diff <from> <to> --name-only
 find . -maxdepth 2 -name "*.md" -not -path "./.git/*" -not -path "./node_modules/*" | sort
 ```
 
@@ -188,7 +193,7 @@ not put it to them twice. Instead:
 
 A bump made on the branch by tooling is **not** a decision.
 
-**Classify the change size** from `git diff <base>...HEAD --stat` and `--name-only`, regardless of
+**Classify the change size** from `git diff <from> <to> --stat` and `--name-only`, regardless of
 whether VERSION was already bumped:
 
 - **Small → PATCH (X.Y.Z+1):** bug fixes, a single new endpoint/field/flag, validation tightening,
@@ -202,7 +207,7 @@ A judgement call, not a line count: a one-line change flipping a security-releva
 big; a 200-line refactor with no behaviour change is small. State the classification and reasoning
 in the question, so the user confirms a stated judgement rather than guessing yours.
 
-Then check `git diff <base>...HEAD -- VERSION`:
+Then check `git diff <from> <to> -- VERSION`:
 
 **Not bumped** — AskUserQuestion, recommendation driven by the classification (**A** if small,
 **B** if big):
@@ -285,9 +290,11 @@ commit), using type `docs:`:
 docs: update project documentation for vX.Y.Z.W
 ```
 
-Then `git push`.
+Ask before pushing: a documentation request does not authorize it. If the user agrees, run
+`git push`.
 
-**PR body update (idempotent, race-safe):**
+**PR body update (idempotent, race-safe), only if the user agrees. A documentation request does
+not authorize an outward edit:**
 
 ```bash
 gh pr view --json body -q .body > /tmp/pr-body-$$.md

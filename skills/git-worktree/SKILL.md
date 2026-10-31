@@ -1,6 +1,6 @@
 ---
 name: git-worktree
-description: Isolate every work stream in its own git worktree branched off the base branch — create the worktree, commit as work completes, merge back, then remove the worktree and delete the branch. Use when starting any implementation task, running parallel agents, or cleaning up stale worktrees and branches.
+description: Isolate every work stream in its own git worktree branched off the base branch — create the worktree, commit as work completes, then merge back and clean up when asked. Use when starting any implementation task, running parallel agents, or cleaning up stale worktrees and branches.
 origin: local
 ---
 
@@ -19,6 +19,9 @@ parallel agents colliding on the same branch.
 `git symbolic-ref --short refs/remotes/origin/HEAD` prints it as `origin/<branch>`. Do not assume
 the default is `main` or that a remote exists. When extending an existing feature, that feature's
 branch can be the base. For a review diff, the base is the branch the PR targets.
+
+A worktree starts from a commit. Uncommitted and untracked changes in the primary checkout stay
+there; do not stash, move, or discard them to create the worktree.
 
 ## When to use
 
@@ -63,6 +66,9 @@ Never `cd` between worktrees mid-session when `CLAUDE.md` forbids changing direc
 `EnterWorktree` with `path`, or `git -C <path>` for one-off commands.
 
 ## Merging back
+
+Merge only when the user asks or the task plan calls for it. Finishing a unit of work does not by
+itself authorize merging into `<base>`.
 
 Merge from the primary checkout, not from inside the worktree — a branch checked out in a worktree
 cannot be merged into a checkout of the same branch elsewhere.

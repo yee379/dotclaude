@@ -9,7 +9,7 @@
 | Status | Codebase | Platform |
 |--------|----------|----------|
 | 📋 Preparing | `draft-prd` not yet run | `draft-prd` not yet run |
-| ⬜ Open | draft-prd complete, awaiting `/board-review` | draft-prd complete, awaiting `/board-review` |
+| ⬜ Open | draft-prd complete; ready to implement, or to gate with `/board-review` | draft-prd complete; ready to gate with `/board-review`, or to apply once authorized |
 | 🔎 In Review | board-review actively running | board-review actively running |
 | 🔍 Reviewed | plan approved, ready to implement | plan approved, ready to apply |
 | 🔄 In Progress | active development | active work |

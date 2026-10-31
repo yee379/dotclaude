@@ -8,6 +8,11 @@ and `security-review`. The orchestrator provides two paths:
 
 **If an output file path was provided, follow this protocol exactly.**
 
+**Do not edit the plan, the task file, or any ADR.** Propose every change under `## Amendments`.
+The orchestrator is the single writer and applies them one at a time, so parallel reviewers cannot
+overwrite each other. This overrides any instruction in the loading skill to edit the plan, append
+a Test Plan, or write an ADR to disk.
+
 **Register.** The findings file is an artifact other people read, so write it in normal prose:
 full sentences, articles intact, quoted evidence verbatim. Compressed chat style does not apply
 here. Keep it tight — no preamble, no narration, no restating the plan back — but do not drop
@@ -49,7 +54,8 @@ Each skill names its own checkpoints (its review sections or scored dimensions).
   `precision:` ratio and do not drive round iteration; they are carried into the task file's
   follow-ups by the orchestrator after the review completes.
 - Append any new `### Decision:` entries to `## Decisions Required`
-- Append any plan amendments made, each tagged per §2a
+- Append any proposed plan amendments, each tagged per §2a, with the location, the current text,
+  and the replacement text on indented lines
 - Do NOT wait until the end — write each checkpoint's findings immediately
 
 ## 2a. Tag every amendment `design:` or `precision:`
@@ -68,7 +74,7 @@ The orchestrator decides whether to spend another round based on the `design:` c
 tag must be honest both ways: a design defect tagged `precision:` ships a real bug; a precision fix
 tagged `design:` forces a needless round.
 
-**Precision ceiling.** Past ~10 precision amendments, stop editing and collapse the remainder into a
+**Precision ceiling.** Past ~10 precision amendments, stop proposing and collapse the remainder into a
 single `## Issues` line — "N further precision defects of the same class" — with the list beneath it.
 An undifferentiated wall of cosmetic edits is indistinguishable from instability, and it gets plans
 blocked that nobody found fault with.

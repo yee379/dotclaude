@@ -1,6 +1,6 @@
 ---
 name: tdd-standards
-description: Use this skill when writing new features, fixing bugs, or refactoring code. Enforces test-driven development with vertical slicing, behavior-focused tests, and 100%+ coverage including unit, integration, and E2E tests.
+description: Use this skill when writing new features, fixing bugs, or refactoring code. Enforces test-driven development with vertical slicing, behavior-focused tests, and a 100% coverage target across unit, integration, and E2E tests.
 origin: ECC
 ---
 
@@ -179,6 +179,10 @@ test("checkout calls paymentService.process", async () => {
 **Red flags:** mocking internal collaborators · testing private methods · asserting call counts ·
 a test name describing HOW not WHAT · direct DB queries instead of the interface.
 
+Mock at the system boundary: a payment gateway, the clock, the network. That includes your own
+thin adapter around the boundary, which you verify against the real system in a separate
+integration check. Do not mock your own domain collaborators.
+
 More good/bad pairs (selectors, isolation, state vs behaviour) and per-framework boilerplate:
 `references/examples.md`. Mock factory and database/cache/service mock patterns:
 `references/mocking.md`.
@@ -218,7 +222,7 @@ npm test && npm run lint   # pre-commit
 
 ## Done when
 
-- 100%+ coverage achieved and extended, with every exclusion justified
+- 100% coverage of the changed code reached, adjacent untested rules listed as follow-ups, every exclusion justified
 - All tests green; none skipped or disabled
 - Unit tests run in under 30s; E2E covers the critical flows
 - **Business logic explicitly covered** — domain rules, state transitions, authorisation checks,

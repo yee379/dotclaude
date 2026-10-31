@@ -107,7 +107,7 @@ The most expensive architectural mistake is the wrong service split. Wrong split
 
 Evaluate:
 - **Data ownership:** Does each piece of data have exactly one authoritative owner? Flag shared mutable state between services.
-- **Service cohesion:** Are services grouped by business capability or by technical layer? Technical layers (auth service, data service) are almost always wrong.
+- **Service cohesion:** Are services grouped by business capability or by technical layer? Technical-layer services (auth service, data service) are usually wrong unless an explicit requirement, such as a security boundary or an independent scaling need, justifies the shared service. Name the requirement.
 - **Chatty interfaces:** Will normal user flows require more than 2-3 synchronous service calls? If yes, the split is probably wrong.
 - **Distributed transaction risk:** Is there any flow that requires atomicity across service boundaries? If yes, identify it and challenge whether the boundary should exist.
 - **The monolith question:** Is a single deployable unit with internal module boundaries a better fit? For teams under ~10 engineers or domains that are not yet stable, the answer is often yes.

@@ -6,9 +6,11 @@ origin: ECC
 
 # Board Review
 
-Runs a board of parallel reviewers. If a reviewer amends the plan in a way that changes what gets
-built, the whole board re-reviews. Repeats until all reviewers pass in the same round without
-further design changes. Maximum 3 rounds.
+Runs a board of parallel reviewers. Reviewers propose plan amendments in their own output files;
+the main session is the single writer and applies them. If an applied amendment changes what gets
+built, the reviewers whose domain it touches re-review, and every other reviewer's pass carries
+forward with the plan revision it reviewed. Repeats until every required reviewer has passed the
+current plan without further design changes. Maximum 3 rounds.
 
 **The board reviews the design, not the prose.** Step 1.5 strips self-inflicted precision defects
 before Round 1, so reviewers spend their budget on the design and the round count measures the
@@ -70,7 +72,7 @@ reviewer appears to be buffering findings to the end.
   │  (`precision:` only → verify the edits, do not spend a round)    │
   │                                                     next round  │
   └─────────────────────────────────────────────────────────────────┘
-      │  all pass in same round, no design amendments
+      │  every required reviewer passes the current plan, no design amendments
       ▼
   [Clear to proceed]
 ```
@@ -283,7 +285,7 @@ Your job:
    b. Append non-defect ideas — feasibility doubts, simpler alternatives, things worth
       doing but not required — to ## Opportunities (one line each)
    c. Append decision entries to ## Decisions Required
-   d. Append plan edits to ## Amendments
+   d. Append proposed plan changes to ## Amendments (do not edit the plan)
    e. Leave ## Status as IN PROGRESS — do not touch it until step 4
 
    **Exactly one `## Status` heading must ever exist in the file** — the one from the
@@ -311,7 +313,8 @@ Your job:
      <structured entries — format below>
 
      ## Amendments
-     <one line each, EACH TAGGED design: or precision:>
+     <one entry each, EACH TAGGED design: or precision: — the first line states the change; indented
+     lines give the location, the current text, and the replacement text>
 
      ## Status
      PASS | PASS WITH WARNINGS | FAIL
@@ -330,14 +333,16 @@ Your job:
    design defect tagged `precision:` ships a real bug. A precision fix tagged `design:`
    forces an unnecessary round.
 
-   Ceiling: if about to make more than ~10 precision amendments, make the most valuable
+   Ceiling: if about to propose more than ~10 precision amendments, propose the most valuable
    ones and record the rest as ONE issue line — "N further precision defects of the same
    class" — rather than N amendments. A hundred cosmetic edits and one real finding are
    not the same signal, and the board cannot tell them apart in an undifferentiated list.
 
-3. If issues require plan changes, edit the plan file directly, then append to ## Amendments.
+3. If issues require plan changes, do NOT edit the plan file, the task file, or any ADR. Propose
+   each change under ## Amendments; the main session applies it. This overrides any instruction
+   in the review skill to edit the plan or write an ADR.
 
-4. Return: issues found, decisions required, amendments made, status.
+4. Return: issues found, decisions required, amendments proposed, status.
 
 IMPORTANT — you cannot interact with the user. Do NOT call AskUserQuestion. For any
 decision point, write a structured entry in ## Decisions Required and continue with the
@@ -364,6 +369,13 @@ best-default option.
    Background subagents are harness-tracked: when one exits you are re-invoked with a task
    notification naming it. That notification *is* the process ending — a stronger signal than
    inspecting a file the agent is still writing.
+
+   **5a. Apply the proposed amendments as the single writer.** Read every `## Amendments` entry,
+   merge duplicates, and apply them to the plan one at a time. Before writing, confirm the plan has
+   not changed since the round's snapshot; if it has, reconcile the new edit instead of
+   overwriting it. Two proposals for the same location that disagree are a `### Decision:`, not a
+   coin flip. Reject a proposal whose cited current text no longer matches, and say so in the
+   dashboard. Record each proposal as applied or rejected, with the reviewer that proposed it.
 
    - Do **not** `sleep`, schedule a wakeup, or re-run a status check on an interval.
    - **Count notifications.** The round is complete at one per launched reviewer.
@@ -541,7 +553,10 @@ best-default option.
      amendment requiring re-review. Example: a reviewer defaults to "assume consumer X is live"
      because docs cannot settle deployment state; `git log`/`kubectl get` resolves it outright.
    - Any item genuinely needs a domain reviewer's judgement against the amended text → start the
-     next round, re-running only reviewers that amended, were truncated, or must re-judge it.
+     next round, re-running only reviewers whose domain an applied amendment touches, that were truncated, or that
+     must re-judge it. Carry every other reviewer's pass forward and show it in the dashboard as
+     `PASS (carried from round N, plan @ <revision>)`. A carried pass never covers a domain an
+     applied amendment touched.
    - Do not manufacture a check to dodge a needed round, or a round for something `grep` answers.
      State which test each open item passed, in the dashboard, so the choice is auditable.
 

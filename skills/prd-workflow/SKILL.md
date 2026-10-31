@@ -161,9 +161,11 @@ Prose rules for filling them in:
 
    Confirm, then run it immediately. For a genuinely trivial task, say so explicitly and proceed.
 6. Once the draft completes → status `⬜ Open` in both files. Ask:
-   > "Plan is written. Shall I run `/board-review` to gate it?"
-7. Only after CLEAR TO BUILD / CLEAR TO APPLY (status → `🔍 Reviewed`): create the branch and
-   begin.
+   > "Plan is written. Shall I run `/board-review` to gate it, or start implementing?"
+7. Create the branch and begin from `🔍 Reviewed` (after CLEAR TO BUILD / CLEAR TO APPLY), or
+   directly from `⬜ Open` when the user chooses to skip review and no project policy requires
+   it. Record a skipped review in `## Key Decisions`. A platform change still needs authorization
+   before it is applied.
 
 If a task file exists but its Design section is sparse, **do not start implementation** — ask
 whether to run `/draft-prd` first.
@@ -273,6 +275,7 @@ Where a task file and `TODO.md` disagree, **the task file is authoritative.**
 | board-review starts | `🔎 In Review` |
 | board-review CLEAR | `🔍 Reviewed`; merge review into task file; delete `todo/review/<slug>/` |
 | board-review BLOCKED/UNSTABLE | `⬜ Open`; note blockers in Problems & Solutions |
+| Implementation starts from `⬜ Open` (review skipped) | `🔄 In Progress`; Branch column filled; skipped review noted in `## Key Decisions` |
 | Branch created | `🔄 In Progress`; Branch column filled |
 | All checklist items ticked | `🏁 Implementation Done` |
 | `/code-review` starts | `🧪 Code Review` |
@@ -320,7 +323,7 @@ its own. Never save it all for the end. Always stage **by name**; never `git add
 
 1. **Problem statement first.** Never write the design before you can describe what is broken.
 2. **Open questions block implementation.** Resolve them before touching code or cluster.
-3. **Write problems down immediately.** A task file with no Problems & Solutions is incomplete.
+3. **Write problems down immediately.** Every task file has a Problems & Solutions section. If no problem arose, write `None encountered`; never invent an entry.
 4. **Non-Goals prevent scope creep.** Every task says what it deliberately does not do.
 5. **The checklist is the contract.** Every step appears in it.
 6. **Never delete task files.** Cancelled tasks get `❌ Won't Do` and a reason.
@@ -377,7 +380,7 @@ Design section and note it in Problems & Solutions.
 |-------|------------|
 | `/codebase-scout` | Writes task files into `todo/`; this workflow picks them up |
 | `/draft-prd` | Fills every planning section — see its § Output template for the phase-to-section map |
-| `/board-review` | Run before implementation; verdict updates task status |
+| `/board-review` | Optional before implementation unless the user or project requires it; its verdict updates task status |
 | `/research` | Saved to `todo/research/<slug>/`; linked from the task file |
 | `/k8s-deploy` | Write the outcome to Deployment Log after every apply |
 | `/troubleshoot` | Record findings as `### Problem:` in Problems & Solutions |

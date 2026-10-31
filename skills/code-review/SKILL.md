@@ -20,18 +20,20 @@ environment does it land in first?
 ## Step 2 — Two passes
 
 **Pass 1 blocks the PR:** correctness & logic · security · data safety · races & concurrency.
-**Pass 2 is informational:** performance · error handling · Kubernetes · GraphQL · test coverage ·
-code quality.
+**Pass 2 is advisory by default:** performance · error handling · Kubernetes · GraphQL · test
+coverage · code quality. A Pass 2 finding blocks when you can show critical impact: a resolver with
+no authorization check, an error that discloses credentials, a manifest that cannot deploy.
+Severity follows impact, not the pass.
 
 As the merge gate (`prd-workflow` § Opening a PR), walk Pass 1 plus each Pass 2 section the diff
 touches — performance for query changes, error handling for new error paths, Kubernetes for
 manifests, GraphQL for resolvers, test coverage for new code paths. Walk all of Pass 2 only on
-request. A Pass 2 finding never blocks, so walking a section the diff does not touch adds latency
-and no safety.
+request. Walking a Pass 2 section the diff does not touch adds latency and no safety.
 
-**Re-run after BLOCKED:** confirm each prior blocking finding is fixed, then walk Pass 1 over only
-the lines changed since the reviewed commit (`git diff <reviewed-sha>..HEAD`). Do not re-walk the
-unchanged diff. A new blocking defect in the changed lines still blocks.
+**Re-run after BLOCKED:** confirm each prior blocking finding is fixed, then walk Pass 1 over the
+lines changed since the reviewed commit (`git diff <reviewed-sha>..HEAD`) and the callers and
+contracts those changes affect. Do not re-walk the unaffected diff. A new blocking defect still
+blocks.
 
 ---
 
@@ -120,17 +122,23 @@ async def transfer(from_id, to_id, amount):
         await debit(from_id, amount)
         await credit(to_id, amount)
 
-# GOOD: atomic update with condition
-async def transfer(from_id, to_id, amount):
-    updated = await db.execute(
-        "UPDATE accounts SET balance = balance - $1 "
-        "WHERE id = $2 AND balance >= $1 RETURNING id",
-        amount, from_id
-    )
-    if not updated:
-        raise InsufficientFundsError()
-    await credit(to_id, amount)
+# GOOD: one transaction, conditional debit
+async def transfer(pool, from_id, to_id, amount):
+    async with pool.acquire() as conn, conn.transaction():
+        debited = await conn.fetchval(
+            "UPDATE accounts SET balance = balance - $1 "
+            "WHERE id = $2 AND balance >= $1 RETURNING id",
+            amount, from_id,
+        )
+        if debited is None:
+            raise InsufficientFundsError()
+        await conn.execute(
+            "UPDATE accounts SET balance = balance + $1 WHERE id = $2",
+            amount, to_id,
+        )
 ```
+
+The transaction, not only the conditional debit, makes both updates all-or-nothing.
 
 ---
 

@@ -114,8 +114,9 @@ Ask for a **brief** initial description; resolve details through exploration and
 4. **Iterate until shared understanding** — until you can restate the full plan and the user
    confirms it. Do not proceed to Phase 1 before that.
 
-Load `references/discovery-questions.md` and ask each in order, waiting for answers. Do not skip
-it when a task file exists — the task file captures *what*, not *why*.
+Load `references/discovery-questions.md` as the checklist of what to determine. Ask, in order and
+waiting for each answer, only the questions that exploration and earlier answers have not settled.
+Do not skip the checklist when a task file exists — the task file captures *what*, not *why*.
 
 ### Grill Mode
 
@@ -507,8 +508,8 @@ unscoped claims, …). Plan is at L lines."* If it fixed nothing, say so explici
 2. Update the matching `TODO.md` row to `⬜ Open`.
 3. Do **not** set `🔍 Reviewed` — that is reserved for after `/board-review` passes.
 
-Then prompt: *"Plan written and status set to ⬜ Open. Ready to run `/board-review` before
-[implementation / applying to the cluster]?"*
+Then prompt: *"Plan written and status set to ⬜ Open. Run `/board-review` first, or start
+[implementation / applying to the cluster] directly?"*
 
 ## Output template
 
