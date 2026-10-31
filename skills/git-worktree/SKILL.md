@@ -18,7 +18,7 @@ parallel agents colliding on the same branch.
 `<base>` below is the branch the user names. When none is named, it is the repository default:
 `git symbolic-ref --short refs/remotes/origin/HEAD` prints it as `origin/<branch>`. Do not assume
 the default is `main` or that a remote exists. When extending an existing feature, that feature's
-branch can be the base.
+branch can be the base. For a review diff, the base is the branch the PR targets.
 
 ## When to use
 

@@ -83,7 +83,9 @@ reviewer appears to be buffering findings to the end.
    first match.
 2. **Otherwise**, in order: `todo/` — the `🔄 In Progress` task in `TODO.md`; then `DESIGN.md` or
    `design-doc.md` in the repo root or `.claude/`; then
-   `git diff $(git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null || echo HEAD~5)...HEAD --stat 2>/dev/null | head -30`
+   `git diff $(git merge-base HEAD <base>)...HEAD --stat | head -30`, where `<base>` is the branch
+   the PR targets or the repository default (`git-worktree` § Base branch). If none resolves, ask
+   for it. Never substitute `HEAD~N`.
 
 No plan found → **stop** with the no-plan message from the loaded config.
 

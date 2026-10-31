@@ -2,7 +2,7 @@
 
 Load at Step 2. These are the *finding* engine — run them instead of asking "are there any
 injection risks?" and hoping. Scope every command to the diff where possible
-(`git diff --name-only $(git merge-base HEAD main)...HEAD`), then widen to the whole repo for
+(`git diff --name-only $(git merge-base HEAD <base>)...HEAD`, with `<base>` as in `SKILL.md` Step 1), then widen to the whole repo for
 the classes marked **repo-wide**.
 
 All patterns are Rust-regex (ripgrep) compatible — no lookahead/lookbehind. `rg` is assumed;

@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: Adversarial security review for backend APIs, web frontends, Kubernetes workloads, GraphQL endpoints, Python services, MCP and agentic infrastructure, and infrastructure. Threat-models the change, enumerates the attack surface, actively hunts for vulnerable code, and reports findings with an attack path and severity — covering auth bypass, the authorisation model itself, OAuth/OIDC and SAML flow misconfiguration, WebAuthn/passkeys, IDOR, injection, XSS and client-side sinks, SSRF, secrets, cryptographic design, data classification and egress, supply chain, open CVEs, zero trust, and whether an exploit would even be detected. Use when asked to review security, "is this safe", audit for vulnerabilities, or as part of /board-review.
+description: Adversarial security review of APIs, web frontends, Kubernetes workloads, GraphQL, Python services, and MCP/agentic infrastructure. Threat-models the change, hunts for vulnerable code, and reports findings with an attack path and severity — authentication and authorisation, OAuth/OIDC, SAML, WebAuthn, injection, XSS, SSRF, secrets, cryptography, data egress, supply chain, CVEs, and detection gaps. Use for "is this safe", vulnerability audits, or as part of /board-review.
 license: MIT
 compatibility: opencode
 ---
@@ -95,8 +95,12 @@ Before any checklist. Every way data or control enters the system in this change
 entrypoint invalidates everything downstream.
 
 ```bash
-git diff $(git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null || echo HEAD~5)...HEAD --stat
+git diff $(git merge-base HEAD <base>)...HEAD --stat
 ```
+
+`<base>` is the branch the change targets, or the repository default (`git-worktree` § Base
+branch). If none resolves, ask for the base ref. Never substitute `HEAD~N`: a wrong range hides
+changed entrypoints.
 
 | # | Entrypoint | Type | Reachable by | Auth required | Authz decision at |
 |---|---|---|---|---|---|

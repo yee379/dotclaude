@@ -1,6 +1,6 @@
 ---
 name: codebase-arch-review
-description: Staff-engineer-mode architecture review for both application systems and Kubernetes platform changes. Evaluates service boundaries, data ownership, consistency models, technology selection, failure domains, and operational topology. Also handles cluster topology, namespace strategy, network boundaries, storage topology, and multi-tenancy for platform changes. Generates ADRs for significant decisions. Use when asked to "review the architecture", "is this topology right?", "architect this system", "is this the right structure", or "validate the design". Supersedes platform-arch-review.
+description: Staff-engineer-mode architecture review for application systems and Kubernetes platform changes — service boundaries, data ownership, consistency, technology choices, failure domains, deployment topology, cluster topology, namespace strategy, and multi-tenancy. Generates ADRs for significant decisions. Use for "review the architecture", "is this topology right?", "architect this system", or "validate the design". Supersedes platform-arch-review.
 license: MIT
 compatibility: opencode
 ---
@@ -66,8 +66,11 @@ Run the following and read the output before proceeding:
 
 ```bash
 git log --oneline -10
-git diff $(git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null || echo "HEAD~5")...HEAD --stat 2>/dev/null | head -40
+git diff $(git merge-base HEAD <base>)...HEAD --stat | head -40
 ```
+
+`<base>` is the branch the PR targets, or the repository default branch (`git-worktree` § Base
+branch). If none resolves, ask for the base ref. Never substitute `HEAD~N`.
 
 Read (if they exist):
 - `DESIGN.md` or `design-doc.md` — use as source of truth for problem statement and constraints

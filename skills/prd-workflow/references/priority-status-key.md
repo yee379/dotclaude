@@ -16,7 +16,7 @@
 | 🏁 Implementation Done | code complete, PR not yet raised | complete, PR not yet raised |
 | 🧪 Code Review | `/code-review` running, must CLEAR before a PR is raised | `/code-review` running, must CLEAR before a PR is raised |
 | 👀 PR Open | PR raised, awaiting merge | PR raised, awaiting merge |
-| ✅ Merged | merged to main, not yet deployed | merged to main, not yet applied |
+| ✅ Merged | merged to the intended destination branch, not yet deployed | merged to the intended destination branch, not yet applied |
 | ✅ Complete | `/closeout-prd` done: docs updated, version matches `VERSION` | `/closeout-prd` done: docs updated |
 | 🚀 Deployed / Applied | live in production | live in cluster |
 | ❌ Won't Do | cancelled, reason noted in task file | cancelled, reason noted in task file |

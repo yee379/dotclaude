@@ -100,3 +100,7 @@ A missing required audit event is a control gap; establish the requirement and c
 consequence before assigning severity. Optional signals are hardening recommendations. Follow
 `severity-rubric.md` rather than assigning severity from the event name alone. Detection gaps
 do not reduce the severity of an independently established preventive-control failure.
+
+Where a logging requirement applies, a missing audit event is typically medium. It is high when
+the unlogged action is a privilege change, impersonation, bulk export, or credential mint, because
+the absence destroys the only evidence the attack would leave.

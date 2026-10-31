@@ -76,8 +76,10 @@ LENS                      DEFAULT   QUESTION
    important or troubled:
    ```bash
    git log --oneline -20
-   git diff $(git merge-base HEAD main 2>/dev/null || echo HEAD~10)...HEAD --stat 2>/dev/null | head -40
+   git diff $(git merge-base HEAD <base>)...HEAD --stat | head -40
    ```
+   `<base>` is the repository default branch (`git-worktree` § Base branch). If none resolves, ask
+   for it. Never substitute `HEAD~N`.
 4. **Announce scope and ask about Lens 7** — unless `--market` or `--market-only` already
    answered it. Wait for the response before launching anything.
 
