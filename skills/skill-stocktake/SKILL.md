@@ -29,24 +29,32 @@ before putting them in a subagent prompt**:
 echo "$SCAN_OUTPUT" | sed "s|~|$HOME|g"
 ```
 
-Both scripts auto-detect the project dir from `$PWD/.claude/skills`; pass it explicitly only if
-needed.
+`scan.sh` and `quick-diff.sh` auto-detect the project dir from `$PWD/.claude/skills`; pass it
+explicitly only if needed.
 
 ## Quick Scan
 
 1. Read `results.json`.
 2. `bash ~/.claude/skills/skill-stocktake/scripts/quick-diff.sh ~/.claude/skills/skill-stocktake/results.json`
 3. Output `[]` → report "No changes since last run." and stop.
-4. Re-evaluate only the changed files against the Phase 2 criteria; carry forward unchanged
+4. `bash ~/.claude/skills/skill-stocktake/scripts/change-audit.sh ~/.claude/skills/skill-stocktake/results.json`
+   lists each changed `.md` file that lost 30% or more of its lines since `evaluated_commit`, and
+   the removed lines that state a rule. Treat each flagged removal as an Improve finding unless the
+   user already approved it.
+5. Re-evaluate only the changed files against the Phase 2 criteria; carry forward unchanged
    skills from the previous results; output only the diff.
-5. `bash ~/.claude/skills/skill-stocktake/scripts/save-results.sh ~/.claude/skills/skill-stocktake/results.json <<< "$EVAL_RESULTS"`
+6. `bash ~/.claude/skills/skill-stocktake/scripts/save-results.sh ~/.claude/skills/skill-stocktake/results.json <<< "$EVAL_RESULTS"`
 
 ## Full Stocktake
 
 ### Phase 1 — Inventory
 
 `bash ~/.claude/skills/skill-stocktake/scripts/scan.sh` enumerates skill files, extracts
-frontmatter, and collects UTC mtimes. Present its scan summary and inventory table:
+frontmatter, and collects UTC mtimes. Also run
+`python3 ~/.claude/skills/skill-stocktake/scripts/audit-refs.py`: it flags broken references and
+citations, spellings retired in `references/shared-vocabulary.md`, over-long descriptions, and
+SKILL.md-to-reference trigger conflicts. Its findings are advisory input for Phase 2. Present the
+scan summary and inventory table:
 
 ```
 Scanning:
@@ -93,6 +101,13 @@ startup, `status: "in_progress"` means resume from the first unevaluated skill.
       point at something that exists
 - [ ] No gate, mandatory step, or numeric standard was removed in the latest change without a
       listed removal that the user approved
+- [ ] SKILL.md claims about a reference (counts, named concepts, trigger conditions) match the
+      reference
+- [ ] Outward or irreversible actions (push, merge, PR edit, deploy, delete) need the user's
+      authorization, and the skill says so
+- [ ] No hardcoded default branch, arbitrary diff base (`HEAD~N`), or fixed temp path
+- [ ] `description:` is at most 500 characters, measured on the value alone (not `triggers:` or
+      license lines)
 - [ ] Freshness of technical references verified (WebSearch if tool names / CLI flags / APIs are present)
 - [ ] Usage frequency considered
 - [ ] Structural pattern identified (see references/skill-design-patterns.md)
@@ -118,13 +133,14 @@ commands, or steps you can act on immediately) · **scope fit** (name, trigger, 
 aligned; not too broad or narrow) · **uniqueness** (not replaceable by MEMORY.md, CLAUDE.md, or
 another skill) · **currency** (references work in the current environment) · **pattern fit** (a
 recognisable structure, not a shapeless blob) · **conciseness** (every line earns its place —
-right-size by pattern: Tool Wrapper 50–100 lines, Reviewer/Inversion 60–120, Generator/Pipeline
+size guides by pattern, advisory and never a reason to remove a gate, mandatory step, numeric
+standard, or table row: Tool Wrapper 50–100 lines, Reviewer/Inversion 60–120, Generator/Pipeline
 100–200).
 
 ### Reason quality
 
 The `reason` field must be self-contained and decision-enabling. **Never write "unchanged" alone**
-— always restate the core evidence.
+— always restate the core evidence. Every number in a `reason` names the command that measured it.
 
 | Verdict | Requirement | Bad → Good |
 |---|---|---|
@@ -138,13 +154,15 @@ A pattern violation is a valid Improve reason — name the pattern that fits and
 references/review-checklist.md so it can be swapped independently."*
 
 **Condensation moves**, in order, for any length or verbosity finding. Name the moves and the
-target line count:
+target line count. A target never outranks a gate:
 
-1. **Delete** — motivational preamble, "Remember:" footers, examples repeating a pattern already shown
-2. **Move to `references/`** — inline templates >20 lines, large checklists, reference tables, so
-   they lazy-load
-3. **Collapse** — three examples making the same point → one annotated representative
-4. **Convert** — narrative prose → a checklist item or a gate condition
+1. **Move to `references/`** — inline templates >20 lines, large checklists, reference tables, so
+   they lazy-load. Lossless, so try it first.
+2. **Collapse** — three examples making the same point → one annotated representative
+3. **Convert** — narrative prose → a checklist item or a gate condition
+4. **Delete** — slack only: motivational preamble, "Remember:" footers, examples repeating a
+   pattern already shown. List each deletion. A gate, mandatory step, numeric standard, or table
+   row is never slack.
 
 Example: *"380 lines; preamble (L1–15) is motivational — delete; inline template (L120–190) →
 assets/plan-template.md; three equivalent mock examples (L200–260) collapse to one. Target:
@@ -162,18 +180,22 @@ assets/plan-template.md; three equivalent mock examples (L200–260) collapse to
    (which skill, or the merge target and content to integrate), and the impact of removal
    (dependent skills, MEMORY.md references, affected workflows).
 2. **Improve** — the specific change and why; for length findings, apply the condensation moves
-   above and state the target. The user decides whether to act.
+   above and state the target. Tag each change as a *factual correction* (cite the evidence or
+   test that shows the defect), a *policy change* (the owner approves it; a rewrite never makes one
+   silently), or *editorial slack*. The user decides whether to act.
 3. **Update** — present updated content with sources checked.
 4. Check MEMORY.md line count; propose compression if over 100 lines.
 
 ## Results schema
 
 `evaluated_at` must be the actual UTC completion time from `date -u +%Y-%m-%dT%H:%M:%SZ` — never
-a date-only approximation like `T00:00:00Z`.
+a date-only approximation like `T00:00:00Z`. `evaluated_commit` is written by `save-results.sh`
+from the repository's HEAD and is the baseline for `change-audit.sh`.
 
 ```json
 {
   "evaluated_at": "2026-02-21T10:00:00Z",
+  "evaluated_commit": "42e0129dcaed0f3b7a1c9d5e8b6f2a4c0d1e3f57",
   "mode": "full",
   "batch_progress": { "total": 80, "evaluated": 80, "status": "completed" },
   "skills": {
