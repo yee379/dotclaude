@@ -64,6 +64,36 @@ based only on popularity. Suppressions need a narrow reason; `@ts-expect-error` 
 previously expected error disappears. Avoid unnecessary casts, non-null assertions, and barrel
 exports, but evaluate actual API and build needs rather than enforcing blanket bans.
 
+## Baseline configuration
+
+Starting point for a new project. Adapt `module` to the real pipeline and check each flag against
+the installed TypeScript version.
+
+```jsonc
+// tsconfig.json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "noImplicitOverride": true,
+    "module": "nodenext", // or "preserve" + noEmit when a bundler transpiles
+    "skipLibCheck": true
+  }
+}
+```
+
+```javascript
+// eslint.config.js
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(
+  tseslint.configs.recommendedTypeChecked, // strictTypeChecked only if the team is TS-fluent
+  { languageOptions: { parserOptions: { projectService: true } } },
+);
+```
+
 ## Verification
 
 Use `tdd-standards` for behavior checks. Run the repository's type checker, lint, and relevant tests

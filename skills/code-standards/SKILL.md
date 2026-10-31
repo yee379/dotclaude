@@ -66,8 +66,8 @@ caller still broken.
 
 ### Rules
 
-- No unrequested abstractions: no interface with one implementation, no factory for one product,
-  no config for a value that never changes.
+- No unrequested abstractions: no interface with one implementation unless it marks a real trust, resource, or testing
+  boundary, no factory for one product, no config for a value that never changes.
 - No boilerplate, no scaffolding "for later". Later can scaffold for itself.
 - Deletion over addition. Boring over clever; clever is what someone decodes at 3am.
 - No wrapper that only delegates. No parameter, export, or import that nothing uses.

@@ -44,6 +44,9 @@ touching existing code, ask what business rules in the area are untested. Test t
 change alters. List the rest as follow-ups in the report; do not add them to this PR
 (`/code-standards` § Scope discipline).
 
+Layer percentages do not add. Report unit, integration, and E2E coverage each on its own, and
+never state a combined figure.
+
 Pragmatic exceptions are allowed — generated code, third-party adapters, trivial boilerplate — but
 every exclusion is explicit and justified in coverage config, never silent.
 

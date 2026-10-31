@@ -1,17 +1,24 @@
 ---
 name: git-worktree
-description: Isolate every work stream in its own git worktree branched off main — create the worktree, commit as work completes, merge back, then remove the worktree and delete the branch. Use when starting any implementation task, running parallel agents, or cleaning up stale worktrees and branches.
+description: Isolate every work stream in its own git worktree branched off the base branch — create the worktree, commit as work completes, merge back, then remove the worktree and delete the branch. Use when starting any implementation task, running parallel agents, or cleaning up stale worktrees and branches.
 origin: local
 ---
 
 # Git Worktree Workflow
 
-One worktree per work stream, each on its own new branch off `main`. Never mix unrelated tasks,
+One worktree per work stream, each on its own new branch off the base branch. Never mix unrelated tasks,
 parallel agents, or independent features in one working tree. See `agentic-standards` § Work
 Isolation & Commit Discipline for the commit cadence and message format this workflow assumes.
 
 A branch cannot be checked out in two worktrees at once. That constraint is the point: it stops
 parallel agents colliding on the same branch.
+
+## Base branch
+
+`<base>` below is the branch the user names. When none is named, it is the repository default:
+`git symbolic-ref --short refs/remotes/origin/HEAD` prints it as `origin/<branch>`. Do not assume
+the default is `main` or that a remote exists. When extending an existing feature, that feature's
+branch can be the base.
 
 ## When to use
 
@@ -30,7 +37,7 @@ parallel agents colliding on the same branch.
 **Harness tool, for the current session.** `EnterWorktree` creates a worktree under
 `.claude/worktrees/` on a new branch and moves the session into it. The base ref comes from the
 `worktree.baseRef` setting: `fresh` (the default) branches from `origin/<default-branch>`, `head`
-branches from local `HEAD`. Prefer the default — branching off `origin/main` avoids inheriting
+branches from local `HEAD`. Prefer the default — branching off `origin/<base>` avoids inheriting
 whatever is uncommitted or unpushed locally.
 
 `EnterWorktree` is gated: it fires only when the user asks for a worktree or when `CLAUDE.md` or a
@@ -40,8 +47,8 @@ for a standing instruction; if there is none, ask the user before calling it.
 **Plain git, for parallel agents and anything outside the session.**
 
 ```
-git fetch origin
-git worktree add -b <branch> .claude/worktrees/<name> origin/main
+git fetch origin   # skip when there is no remote or network access is not authorized
+git worktree add -b <branch> .claude/worktrees/<name> origin/<base>
 ```
 
 Pass the path to a subagent, or use the `Agent` tool's `isolation: "worktree"` to have the harness
@@ -62,12 +69,12 @@ cannot be merged into a checkout of the same branch elsewhere.
 
 ```
 git -C <primary> fetch origin
-git -C <primary> switch main
+git -C <primary> switch <base>
 git -C <primary> merge --ff-only <branch>
 ```
 
 `--ff-only` fails loudly when the branch has diverged, which is the signal to rebase it on
-`origin/main` first rather than to record a merge commit nobody asked for. Use `--no-ff` only when
+`origin/<base>` first rather than to record a merge commit nobody asked for. Use `--no-ff` only when
 the history of the unit is worth preserving as a group.
 
 ## Cleanup
@@ -94,7 +101,7 @@ Use `action: "keep"` when the work is unfinished and the user will return to it.
 ```
 git worktree list          # what exists, and what each has checked out
 git worktree prune         # drop records whose directories are gone
-git branch --merged main   # branches safe to delete
+git branch --merged <base>   # branches safe to delete
 ```
 
 Report stale worktrees and merged branches to the user. Do not delete either without being asked —

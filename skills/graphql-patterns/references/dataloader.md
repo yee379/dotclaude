@@ -52,7 +52,24 @@ authorize protected records in the actual data/service path. Do not share loader
 tenants or identities. For long-lived subscriptions, bound caches and revalidate access according
 to the subscription lifecycle rather than treating connection setup as permanent authorization.
 
-Return one result per key in input order; choose null or Error based on the schema/error contract.
+A one-to-many relation groups rows by the foreign key and returns an array per key, `[]` when
+none match. `findPostsByAuthorIds` stands for your own authorized, batched query:
+
+```typescript
+postsByUserId: new DataLoader<string, Post[]>(async (userIds) => {
+  const posts = await findPostsByAuthorIds(userIds);
+  const grouped = new Map<string, Post[]>();
+  for (const post of posts) {
+    const list = grouped.get(post.authorId) ?? [];
+    list.push(post);
+    grouped.set(post.authorId, list);
+  }
+  return userIds.map((id) => grouped.get(id) ?? []);
+}),
+```
+
+Return one result per key in input order; choose null or Error based on the schema/error contract,
+never `undefined`.
 `.loadMany()` resolves an array that may contain Error values; inspect those outcomes. Clear or
 prime affected keys after mutations. If different selections/filters change results, include that
 semantic scope in keys or use separate loaders.

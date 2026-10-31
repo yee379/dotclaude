@@ -41,7 +41,8 @@ unchanged diff. A new blocking defect in the changed lines still blocks.
 
 Does the code do what the description says? Are empty collections, `None`, zero, and negatives
 handled? Off-by-one in loops, pagination, slicing? Does every `if` have the right `else`? Are new
-enum/status values handled **everywhere** they are switched on?
+enum/status values handled **everywhere** they are switched on? Load
+`references/correctness-examples.md` when reviewing a multi-step transfer or filesystem containment.
 
 ```python
 # BAD: new enum value not handled
