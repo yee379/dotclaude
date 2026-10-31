@@ -163,6 +163,26 @@ Include a recommended answer so they can be resolved quickly.
 
 ---
 
+## Spike Log
+
+One block per `/spike`, in run order. Write **Why** and **Impact** before the run and the rest
+after it. Omit this section when no spike ran. The measured number belongs in Measured facts and a
+resulting design choice in Key Decisions. Cite them here as `Spike N` instead of repeating them.
+
+### Spike 1 — <the falsifiable question>
+
+- **Why:** the decision or AC this blocks, and why reading cannot answer it.
+- **Impact:** for each verdict, what changes in this task. Viable → …; viable with change → …;
+  not viable → …; inconclusive → …. Name the sections: Goals, Non-Goals, requirements and ACs,
+  Design, Implementation Plan, priority or effort, Risk Register, status.
+- **Verdict:** viable, viable with change, not viable, or inconclusive. Give the control result, and
+  `n` and the spread for a measurement.
+- **Changed:** each edit made to this task, as before → after, for example
+  `AC-3: under 200 ms → under 450 ms (confirmed by the user)`.
+- **Scope after:** the Goals and Non-Goals as they now stand, in one line.
+
+---
+
 ## Risk Register
 
 | Risk | Likelihood | Impact | Mitigation | Owner |

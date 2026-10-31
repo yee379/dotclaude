@@ -152,7 +152,10 @@ Prose rules for filling them in:
      rediscovering it at apply time.
    - **Unrelated** → no cross-links.
 2. Create `todo/<n>-<slug>.md` from the appropriate template. Fill in at minimum **Problem
-   Statement** and **Goals**, and assign a priority tier (P0–P3).
+   Statement** and **Goals**, and assign a priority tier (P0–P3). When viability is in doubt, add
+   `Spike needed: <falsifiable question> — blocks <the decision or AC>` under `## Open Questions`.
+   Do not run it now:
+   `/draft-prd` Phase 0 runs it.
 3. **Add the `TODO.md` row immediately** — priority, status `📋 Preparing`, Provenance filled in,
    branch `—`, PR `—`, plus any Reference links from step 1.
 4. Commit: `git commit -m "docs(todo): add #<n> <title>"`

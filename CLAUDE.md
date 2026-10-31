@@ -62,6 +62,7 @@ When the user's intent matches a pattern below, invoke the listed skill via the 
 | Debug an issue, diagnose a failure, "why is X broken", "help me troubleshoot" | `troubleshoot` |
 | Research a topic, "deep dive", "what's the current state of", competitive analysis | `research` |
 | Search for existing libraries/tools before writing custom code | `search-first` |
+| Test whether an approach is viable before committing — "will this work", "is this feasible", "try it quickly", an unknown that blocks a plan | `spike` |
 | Challenge or reframe a research question, steelman an approach | `research-scout` |
 | Track tasks, "what's outstanding", "pick up where we left off", show status | `prd-workflow` |
 | Discover tech debt, generate backlog ideas, "what should we improve" | `codebase-scout` |

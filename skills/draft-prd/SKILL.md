@@ -181,6 +181,12 @@ Run `/research` or `/search-first` when the technology or pattern is unfamiliar,
 between competing approaches are unclear, or a security/compliance question must be resolved
 before design. Save findings to `todo/research/<slug>/` and link from the Design section.
 
+Run `/spike` for each `Spike needed:` line in the task's Open Questions, and for any unknown the
+interview or research surfaces that changes the design or an AC and reading cannot answer. Finish
+spikes before Phase 2, so the ACs carry measured thresholds and the Goals, Non-Goals, and
+requirements already reflect each verdict (`/spike` § Apply to the task). Skip the step when no
+unknown qualifies.
+
 ---
 
 ## Phase 1 — Problem framing
@@ -284,11 +290,15 @@ costs a reviewer's Round 1 judgement otherwise.
 Work `references/feasibility-checks.md` for the detected mode. Fix what fails, or record it
 explicitly as an accepted unverified assumption — do not carry a silent ❌ into Phase 3.
 
+**Behaviour probe.** Where an AC rests on behaviour these checks cannot show — a throughput figure,
+an API response shape, a manifest that applies cleanly — run `/spike` on it, within the 3-spike
+cap. An AC left unprobed records its claim as an accepted unverified assumption.
+
 Distinct from Phase 11: precision checks whether the plan agrees with **itself**; this checks
 whether it agrees with **reality**. Run both.
 
 Report in one line: *"Feasibility checks: N of M passed live (K dependency, J resource, …). L
-unresolved, recorded as assumptions."* If everything passed, say so — that is a real signal.
+unresolved, recorded as assumptions. S spikes run."* If everything passed, say so — that is a real signal.
 
 ---
 
@@ -522,6 +532,7 @@ Phase-to-section map:
 
 | Phase | Codebase section | Platform section |
 |---|---|---|
+| 0 — Research (`/spike`) | Spike Log, Measured facts | Spike Log, Measured facts |
 | 1 — Problem framing | Problem Statement, Goals, Non-Goals | Problem Statement, Goals, Non-Goals |
 | 1.5 — User Stories | User Stories | — |
 | 2 — Requirements / Feasibility | Requirements (FR, NFR) | Feasibility, Platform Design › Capacity Assessment |

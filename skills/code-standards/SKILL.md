@@ -131,7 +131,8 @@ a confident wrong fix.
 `/tdd-standards` owns testing and takes precedence for product code — features, bug fixes, and
 refactors routed there get its full workflow and coverage expectations.
 
-Outside that scope (one-off scripts, spikes, throwaway tooling), lazy code without its check is
+Outside that scope (one-off scripts, throwaway tooling, and `/spike` probes, whose pass threshold
+is their check), lazy code without its check is
 still unfinished. Non-trivial logic — a branch, a loop, a parser, a money or security path —
 leaves ONE runnable check behind: the smallest thing that fails if the logic breaks. An
 assert-based `demo()` / `__main__` self-check, or one small `test_*.py`. No frameworks, no
