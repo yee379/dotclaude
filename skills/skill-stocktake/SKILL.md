@@ -91,6 +91,8 @@ startup, `status: "in_progress"` means resume from the first unevaluated skill.
 - [ ] Overlap with MEMORY.md / CLAUDE.md checked
 - [ ] Cross-references resolve: `/skill` names, reference paths, § headings, and status strings
       point at something that exists
+- [ ] No gate, mandatory step, or numeric standard was removed in the latest change without a
+      listed removal that the user approved
 - [ ] Freshness of technical references verified (WebSearch if tool names / CLI flags / APIs are present)
 - [ ] Usage frequency considered
 - [ ] Structural pattern identified (see references/skill-design-patterns.md)

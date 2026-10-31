@@ -301,7 +301,8 @@ impossible.
 
 ### 4.13 Detection, audit, and forensic readiness
 
-*Trigger: always.* Load `references/detection-audit.md`.
+*Trigger: the change affects security-relevant behaviour, audit obligations, or incident-detection
+paths.* Load `references/detection-audit.md`.
 
 Everything above is prevention. This answers: **if this were exploited, would we know, and could
 we reconstruct it?** Absent detection never reduces the severity of a preventable flaw — report

@@ -15,7 +15,7 @@ The governing question is not "are there tests?" but:
 | Change type | Required coverage |
 |---|---|
 | New behaviour | Checks that establish changed rules and relevant failure paths; choose unit, integration, or E2E by risk and existing project policy. |
-| **Bug fix** | A regression check that fails for the intended defect when practical; document reproduction limits and existing checks used. |
+| **Bug fix** | A test that **fails against the current code**, written first. When reproduction is unsafe or unavailable, a faithful local boundary with its limits stated. Without it the bug is not fixed — it is moved |
 | Refactor | Preserve observable behavior; fixture/import updates may be needed without a behavior change. Ensure changed tests retain meaningful assertions. |
 | New external dependency | A test against a real or containerised instance, not only a mock (see §3) |
 | New error path | A test that triggers the error, not just the happy path |

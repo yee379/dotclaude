@@ -89,7 +89,7 @@ Before reviewing anything, answer these questions:
 3. **Complexity check:** If the plan touches more than 8 files or introduces more than 2 new classes/services, treat that as a smell and challenge whether the same goal can be achieved with fewer moving parts.
 4. **Backlog cross-reference:** Read `TODO.md` and the open task files in `todo/` if they exist. Are any deferred items blocking this plan? Can any deferred items be bundled into this PR without expanding scope? Does this plan create new work that should be captured as a task?
 
-5. **Completeness check:** Is the plan doing the complete version or a shortcut? With AI-assisted coding, the cost of completeness (100% test coverage, full edge case handling, complete error paths) is 10-100x cheaper than with a human team. Recommend the complete version where it's proportionate.
+5. **Completeness check:** Is the plan doing the complete version or a shortcut? Compare the actual cost of completeness (full test coverage, full edge case handling, complete error paths) with the shortcut's cost. Recommend the complete version where it's proportionate.
 
 If the complexity check triggers (8+ files or 2+ new classes/services), proactively recommend scope reduction via AskUserQuestion — explain what's overbuilt, propose a minimal version that achieves the core goal, and ask whether to reduce or proceed as-is. If the complexity check does not trigger, present your Step 0 findings and proceed directly to Section 1.
 
@@ -198,8 +198,9 @@ see: code that is correct once and wrong on the retry.
 
 ### 6. Observability
 
-Load `references/observability-review.md` — this section always runs, because every change adds
-a codepath that can fail. Work it: the signal-per-codepath table, error context, correlation
+Load `references/observability-review.md` when changed runtime behaviour introduces or alters
+failures that operators must detect or diagnose. Skip prose-only changes and unaffected telemetry,
+and say which. Work it: the signal-per-codepath table, error context, correlation
 across async boundaries, metric cardinality, the silent-failure hunt, and debuggability
 affordances.
 
