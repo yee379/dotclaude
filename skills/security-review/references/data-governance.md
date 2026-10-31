@@ -1,10 +1,10 @@
 # Data Classification, Minimisation, and Egress
 
-Loaded at §4.8, after the data protection checklist. **Trigger:** the change adds, stores,
+**Trigger:** the change adds, stores,
 transmits, or newly exposes any field about a person or organisation, or sends data to any
 destination outside this service.
 
-§4.8 asks whether data is protected. This asks the prior question: **should we hold it at all,
+the data-protection review asks whether data is protected. This asks the prior question: **should we hold it at all,
 and where does it go?** Data not collected cannot leak; a destination not enumerated cannot be
 protected. Both become permanent the moment they ship.
 
@@ -40,7 +40,7 @@ low-risk and jointly identifying.
   decision, not as the default outcome of nobody choosing
 - **Copies inherit the class.** Does the field reach logs, metric labels, analytics, search
   indexes, caches, derived tables, warehouses, backups? These are routinely missed by the
-  deletion flow §4.8 requires — which is how a completed deletion request leaves data in three
+  deletion flow the data-protection review requires — which is how a completed deletion request leaves data in three
   places
 
 ## 3. Egress inventory

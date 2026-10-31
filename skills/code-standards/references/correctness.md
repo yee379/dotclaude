@@ -1,7 +1,7 @@
 # Correctness
 
 > Examples are Python and SQL. The principles are language-agnostic. Plan-time review of the same
-> ground is `/codebase-eng-review` § 7 with `codebase-eng-review/references/correctness-classics.md`.
+> ground is the correctness review in `/codebase-eng-review` with `codebase-eng-review/references/correctness-classics.md`.
 > Load that for the full checklist.
 
 These defects produce no error. They produce wrong answers, and production finds them. Apply the

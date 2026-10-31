@@ -1,9 +1,9 @@
 # Migration & Transition Checklist
 
-Loaded at §8 of `/codebase-eng-review`, only when the plan changes live data, breaks a
+Load during migration review, only when the plan changes live data, breaks a
 contract, replaces a running component, changes how consumers connect, or upgrades a
 dependency incompatibly. For each item that is unresolved, incomplete, or answered wrongly,
-raise it as an issue — one AskUserQuestion per gap.
+record the concrete gap; ask only when a consequential decision is needed.
 
 **Migration pattern**
 - [ ] A migration pattern has been chosen: expand-contract / strangler fig / parallel run / hard cutover

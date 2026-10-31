@@ -173,7 +173,7 @@ Passes:
 
 Give every `x of y` its computed ratio, because the reader computes it anyway. Date the table and
 name the command or query behind it, so a later reader re-derives rather than trusts. This is the
-discipline of `draft-prd` Phase 2's `## Measured facts` block, applied to any persisted document.
+discipline of the dated measured-facts guidance in `draft-prd`, applied to any persisted document.
 
 The prose around the table carries what the numbers mean, not the numbers again. State the one
 conclusion the table supports and leave the values to the table.

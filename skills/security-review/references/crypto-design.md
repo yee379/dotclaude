@@ -1,6 +1,6 @@
 # Cryptographic Design
 
-Loaded at §4.12. **Trigger:** the change encrypts or decrypts, signs or verifies, hashes a
+**Trigger:** the change encrypts or decrypts, signs or verifies, hashes a
 password, generates a token/secret/identifier, or introduces a key.
 
 `hunt-patterns.md` catches bad **primitives** — MD5, ECB, `Math.random`. This is the layer above:

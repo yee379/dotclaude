@@ -1,83 +1,22 @@
-## Mocking Guidelines
+# Test Boundaries and Doubles
 
-### Mock at system boundaries only
+Use a real implementation when it is cheap, deterministic, and important to the behavior under
+test. Replace external systems with fakes/mocks when availability, cost, timing, or isolation makes
+that useful. Avoid mocking the domain rule the test claims to verify.
 
-**Do mock:**
-- External APIs (payment, email, third-party services)
-- Databases — but prefer a real test database over mocking
-- Time and randomness
-- File system when I/O is the bottleneck
+An owned database/payment/client adapter is a legitimate replacement boundary in a higher-level
+test. Verify that adapter against its actual protocol/system in appropriate integration or contract
+checks. Do not assert arbitrary private call sequences merely because a mock makes them visible.
 
-**Don't mock** your own classes, modules, or internal collaborators. If you feel the urge to mock something you control, that's a signal the interface needs redesigning, not a testing problem.
+Pass dependencies where a real resource/ownership boundary warrants it. Do not introduce a factory
+or interface solely to make every private helper mockable. SDK-shaped operations can make intent
+clear, but a generic transport abstraction can also be valid when it is the contract being tested.
 
-### Design for mockability
+Fakes should implement the relevant semantics, including failures, not only the response shape.
+Choose success/failure cases from affected behavior; every mock does not need a mechanically paired
+error case if no such error handling is in scope. Restore monkeypatches/overrides after failures.
 
-**Use dependency injection** — pass external dependencies in rather than creating them internally:
-
-```typescript
-// Easy to mock
-function processPayment(order, paymentClient) {
-  return paymentClient.charge(order.total);
-}
-
-// Hard to mock — creates its own dependency
-function processPayment(order) {
-  const client = new StripeClient(process.env.STRIPE_KEY);
-  return client.charge(order.total);
-}
-```
-
-**Prefer SDK-style interfaces over generic fetchers** — one function per operation, not one function with conditional logic:
-
-```typescript
-// GOOD: each function is independently mockable
-const api = {
-  getUser: (id) => fetch(`/users/${id}`),
-  getOrders: (userId) => fetch(`/users/${userId}/orders`),
-  createOrder: (data) => fetch('/orders', { method: 'POST', body: data }),
-};
-
-// BAD: mocking requires conditional logic inside the mock
-const api = {
-  fetch: (endpoint, options) => fetch(endpoint, options),
-};
-```
-
-SDK-style means each mock returns one specific shape, no conditional logic in test setup, and it's immediately clear which endpoints a test exercises.
-
-### Mock implementations
-
-Mock the internal adapter (`@/lib/db`), not the vendor SDK (`@supabase/supabase-js`). Return minimal stable shapes. Always provide a failure path mock alongside the success path.
-
-```typescript
-// Database mock
-jest.mock('@/lib/db', () => ({
-  db: {
-    from: jest.fn(() => ({
-      select: jest.fn(() => ({
-        eq: jest.fn(() => Promise.resolve({
-          data: [{ id: '1', name: 'Test Item' }],
-          error: null
-        }))
-      }))
-    }))
-  }
-}))
-
-// Cache / Vector Store mock
-jest.mock('@/lib/cache', () => ({
-  searchByVector: jest.fn(() => Promise.resolve([
-    { id: 'item-1', score: 0.95 }
-  ])),
-  checkHealth: jest.fn(() => Promise.resolve({ connected: true }))
-}))
-
-// External API / Embedding mock
-const EMBEDDING_DIMENSIONS = 1536  // match your model's output dimension
-
-jest.mock('@/lib/embeddings', () => ({
-  generateEmbedding: jest.fn(() => Promise.resolve(
-    new Array(EMBEDDING_DIMENSIONS).fill(0.1)
-  ))
-}))
-```
+For a payment flow, assert the required external request or observable charge result and denied
+cases; do not only assert that an internal helper was called. Deterministic clocks and random
+sources can test time-sensitive rules without sleeping. Never contact a paid/live service merely
+because an example includes a client.

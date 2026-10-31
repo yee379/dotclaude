@@ -10,8 +10,8 @@ This is **not** the precision sweep (`precision-rules.md`) — precision checks 
 with itself; feasibility checks whether the plan agrees with reality. Run both; they catch different
 things.
 
-Apply these at Phase 2.5, after Requirements/Capacity and before ADRs. Fix what fails, or record it
-explicitly as an accepted unverified assumption — do not carry a silent ❌ into Phase 3.
+Apply relevant checks while defining requirements and feasibility. Fix confirmed failures or
+record unresolved evidence explicitly; do not label an assumption accepted without authorization.
 
 ---
 
@@ -66,10 +66,10 @@ environment, discovered false only at implementation time.
 
 ### 1. Capacity numbers are live, not assumed
 
-**Failure it prevents:** a capacity table (Phase 2) populated from memory or a stale dashboard,
+**Failure it prevents:** a capacity table populated from memory or a stale dashboard,
 treated as ground truth by every reviewer downstream.
 
-- Every row in the Phase 2 capacity table must be backed by the actual command run this session
+- Every row in the capacity table must be backed by the actual command run this session
   (`kubectl top`, a quota query) — not a remembered or estimated value.
 
 ### 2. Referenced resources exist
@@ -104,7 +104,7 @@ Unresolved (❌ recorded as accepted assumption, not silently dropped):
 ```
 
 This table doubles as groundwork for the `## Measured facts` block precision rule 1 asks for —
-`board-review` Step 1.5a's ground-truth pass can re-verify these instead of re-deriving them from
+the board's factual review can re-verify these instead of re-deriving them from
 scratch.
 
 Report the result to the user in one line:

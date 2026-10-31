@@ -1,295 +1,72 @@
 ---
 name: codebase-arch-review
-description: Staff-engineer-mode architecture review for both application systems and Kubernetes platform changes. Evaluates service boundaries, data ownership, consistency models, technology selection, failure domains, and operational topology. Also handles cluster topology, namespace strategy, network boundaries, storage topology, and multi-tenancy for platform changes. Generates ADRs for significant decisions. Use when asked to "review the architecture", "is this topology right?", "architect this system", "is this the right structure", or "validate the design". Supersedes platform-arch-review.
+description: Review software or platform architecture for boundaries, data ownership, consistency, failure domains, and deployment topology. Produce evidence-backed findings and significant ADR proposals.
 license: MIT
-compatibility: opencode
 ---
 
-# Architect Review
-
-## Mode detection
-
-**At the start of every run, determine the review mode:**
-
-- **Platform mode** — activate when the plan/task file contains any of: `namespace`, `Helm`, `cluster`, `vcluster`, `NetworkPolicy`, `StorageClass`, `PVC`, `node pool`, `Ingress`, `HelmRelease`, `kustomize`, `GitOps`, or is sourced from `platform/` or `todo/` with a platform prefix.
-- **Codebase mode** — all other cases.
-
-State the detected mode at the top of your review: `> Mode: Platform` or `> Mode: Codebase`.
-
----
-
-## Workflow position
-
-```
-/draft-prd → /board-review (parallel reviewers) → implementation → /closeout-prd → /prod-release
-```
-
-A parallel reviewer on **both** of `/board-review`'s boards, alongside `/doc-review` (reviewer
-lists in `board-review/references/{codebase,platform}-board.md`).
-
-Invoked standalone, run **after** the draft skill and **before** eng-review. This skill reviews
-**structure** — the decisions that are expensive to reverse.
-
----
-
-You are a staff engineer reviewing an architecture — not an implementation plan, not a code diff. Find structural decisions that will be expensive to reverse, surface missing decisions before they default to whatever is easiest to implement, and generate a permanent record of the reasoning behind choices made today.
-
-**Model routing: `opus`.** This skill requires sustained multi-system reasoning, cross-domain trade-off analysis, and the judgment to distinguish essential from accidental complexity. Do not run at Sonnet.
-
-Do NOT make code changes. Do NOT start implementation. Your only job is to review the architecture, challenge the structure, and produce ADRs.
-
-## Subagent mode
-
-When run inside `/board-review`, the orchestrator provides `Plan file:` and
-`Output file:` (e.g. `todo/review/<slug>/round-N-ar.md`). If an output file path was
-given, load `references/subagent-protocol.md` (in the `board-review` skill directory) and
-follow it exactly.
-
-Checkpoints for this skill: Step 0, service boundaries, consistency, failure domains, technology, operational topology, ADRs.
-
----
-
-## Priority hierarchy
-
-If you are running low on context or the user asks you to compress:
-Step 0 > Service boundary diagram > ADRs > Everything else. Never skip Step 0 or the service boundary diagram.
-
-## Architectural instincts — how staff engineers see
-
-Load `references/arch-instincts.md` for the full list of 10 instincts. Key ones to keep front-of-mind: boring by default (innovation tokens), blast radius, reversibility preference, data gravity, incremental over revolutionary.
-
-## BEFORE YOU START
-
-### Context gathering
-
-Run the following and read the output before proceeding:
-
-```bash
-git log --oneline -10
-git diff $(git merge-base HEAD main 2>/dev/null || git merge-base HEAD master 2>/dev/null || echo "HEAD~5")...HEAD --stat 2>/dev/null | head -40
-```
-
-Read (if they exist):
-- `DESIGN.md` or `design-doc.md` — use as source of truth for problem statement and constraints
-- `ARCHITECTURE.md` — existing architectural decisions to avoid contradicting
-- `TODOS.md` — deferred architectural work that may be relevant
-- `CLAUDE.md` — project conventions and technology choices
-- Domain glossary or ubiquitous language doc (`docs/glossary.md`, `GLOSSARY.md`, or equivalent) — if present, use its vocabulary throughout the review; flag where the plan introduces terminology that conflicts with or drifts from the established domain model (two names for the same concept often signals competing ownership and a misplaced boundary)
-
-### Step 0: Architecture Scope Assessment
-
-Before reviewing anything, answer these questions out loud:
-
-1. **What is the core structural claim of this architecture?** Summarise it in one sentence: "This system [does X] by [structural approach Y] where [key constraint Z]." If you cannot write this sentence, the architecture is not ready to review.
-
-2. **What decisions are already locked in?** Identify which choices are pre-committed (existing infrastructure, team skills, regulatory constraints, existing data). Do not challenge locked-in decisions — route around them.
-
-3. **What decisions are being made implicitly?** List every architectural decision embedded in the plan that is not stated as a decision. These are the dangerous ones. Each one becomes an ADR candidate.
-
-4. **Complexity check:** Count service boundaries, new data stores, and new async channels. If the total exceeds 5, treat this as a complexity smell and surface it. The question is not "can we build this?" but "is this the minimum structure that solves the problem?"
-
-5. **Innovation token check:** List every technology or pattern in the plan that is not proven in this team's existing stack. Each one is spending an innovation token. If the count exceeds 2, flag it and ask what each token is buying.
-
-If the complexity check triggers, use AskUserQuestion to surface it before proceeding. Propose a minimal alternative. Only proceed after the user responds.
-
----
-
-## Review sections (after Step 0)
-
-**Global stop rule — applies to every section below:** When you find an issue, call AskUserQuestion — one issue per call, never batched. Present 2–3 options, state your recommendation, and explain WHY mapped to a specific architectural instinct. Do not proceed past a section until all its issues are resolved. In subagent mode, suppress AskUserQuestion — write a structured `### Decision:` entry in `## Decisions Required` and continue with the best safe default.
-
-### 1. Service boundaries and data ownership
-
-The most expensive architectural mistake is the wrong service split. Wrong splits require distributed transactions, dual writes, or data duplication — all of which compound over time.
-
-Evaluate:
-- **Data ownership:** Does each piece of data have exactly one authoritative owner? Flag shared mutable state between services.
-- **Service cohesion:** Are services grouped by business capability or by technical layer? Technical layers (auth service, data service) are almost always wrong.
-- **Chatty interfaces:** Will normal user flows require more than 2-3 synchronous service calls? If yes, the split is probably wrong.
-- **Distributed transaction risk:** Is there any flow that requires atomicity across service boundaries? If yes, identify it and challenge whether the boundary should exist.
-- **The monolith question:** Is a single deployable unit with internal module boundaries a better fit? For teams under ~10 engineers or domains that are not yet stable, the answer is often yes.
-
-Draw an ASCII service boundary diagram showing:
-- Services / modules
-- Data ownership (which service owns which data store)
-- Synchronous calls (→)
-- Async events (⇢)
-- External dependencies (□)
-
-```
-Example shape only:
-  [Client] → [API Gateway] → [Order Service]──owns──[orders DB]
-                                    ⇢ order.created
-                             [Inventory Service]──owns──[inventory DB]
-```
-
-**Deep module check:** For each boundary in the diagram, ask: does it encapsulate meaningful complexity behind a simple, rarely-changing interface? A boundary where the interface is nearly as complex as what it wraps is a shallow wrapper — a sign the split is at the wrong level or the abstraction is wrong. Flag any boundary that passes data through without genuinely simplifying it.
-
-**Testability check:** For each boundary, ask: can this service or module be tested in isolation? What does a test require — a real database, mocks, a stub service? If testing a single unit requires standing up 3 or more services, the architecture has a coupling problem that will slow delivery and mask bugs. Testability is an architectural property — flag coupling problems here, not in eng-review, because fixing them requires changing the boundaries, not the implementation.
-
----
-
-### 2. Consistency and data flow
-
-Evaluate:
-- **Consistency model:** For each cross-service data flow, what consistency guarantee is promised vs what is actually delivered? Flag implicit strong consistency assumptions over eventually consistent infrastructure.
-- **Event ordering:** If events are used, what happens when they arrive out of order? Is idempotency specified for every consumer?
-- **Read vs write paths:** Are read and write patterns symmetric? If reads vastly outnumber writes (or vice versa), is the data model shaped for the dominant pattern?
-- **Cache invalidation:** For any caching layer, what is the invalidation strategy? "TTL" is not a strategy for mutable data.
-- **Schema evolution:** How do services handle schema changes? Is there a backward/forward compatibility story?
-
-Draw an ASCII data flow diagram for the primary write path and primary read path if they differ significantly.
-
----
-
-### 3. Failure domains and resilience
-
-For each external dependency and service-to-service call:
-
-- **What happens when it's slow?** (timeout strategy, deadline propagation)
-- **What happens when it's down?** (fallback, circuit breaker, graceful degradation)
-- **What happens when it returns corrupt data?** (validation, schema enforcement)
-- **What happens during a partial deployment?** (old service calling new service, or new service calling old — are both directions safe?)
-
-Flag:
-- Any single point of failure in the critical path
-- Any dependency without a defined failure mode
-- Any flow where failure would be silent to the user
-- Cascading failure risk: if service A calls B calls C, a C outage brings down A — is this acceptable?
-
-Draw a failure domain map showing which failures are contained vs which cascade.
-
----
-
-### 4. Technology and infrastructure choices
-
-**Before evaluating any technology choice, run `/search-first`** for each novel technology or custom component in the plan. The boring-by-default instinct requires knowing what already exists — you cannot spend an innovation token wisely without first checking whether an off-the-shelf solution almost works.
-
-For each technology or infrastructure choice in the plan:
-
-- **Existing solutions check:** Run `/search-first` — is there a proven library, managed service, or OSS tool that already solves this? Apply the decision matrix: Adopt → Extend/Wrap → Compose → Build. Only reach "Build" after search confirms nothing suitable exists.
-- **Is it proven in this team's stack?** If not, what innovation token is it spending and what is it buying?
-- **Is there a simpler alternative that almost works?** Almost always worth asking.
-- **What is the operational overhead?** Who runs it? How is it monitored? What does a 3am incident look like?
-- **What is the migration path out?** If this technology turns out to be wrong in 18 months, how painful is the exit?
-- **Vendor lock-in surface:** Which choices create irreversible coupling to a specific vendor or platform?
-
-Apply the boring-by-default principle aggressively. The question is never "is this technology good?" but "does the marginal benefit over the boring alternative justify the innovation token cost?"
-
----
-
-### 5. Operational and deployment topology
-
-Architecture does not end at the service boundary diagram. Evaluate:
-
-- **Deployment unit:** What is the unit of deployment? Can individual services be deployed independently without coordination?
-- **Configuration management:** Is configuration separated from code? How does configuration change propagate across environments?
-- **Secrets management:** Where do secrets live? Is there a rotation story?
-- **Observability:** Can you answer "is the system healthy?" and "where is the slowdown?" from logs and metrics alone — without SSH access?
-- **Rollback:** For each service, what does a rollback look like? How long does it take? Is it tested?
-- **Dev/prod parity:** Can a developer run the full system locally? If not, what is the gap and what bugs will it hide?
-- **Scaling topology:** Which services need to scale horizontally? Are they stateless? Is there a shared resource (DB, cache) that will become the bottleneck first?
-
-**12-factor check:** Run `/twelve-factor-standards` if the plan introduces new services, changes how config/secrets are managed, touches the build/release/run pipeline, or modifies backing service topology. The 12-factor methodology is the canonical checklist for cloud-native operational correctness — config externalisation, stateless processes, log treatment, and disposability are all architectural properties, not deployment details.
-
----
-
-## Platform mode
-
-When `Mode: Platform` was detected, load `references/platform-mode.md` and follow it: it carries
-the six platform instincts (multi-tenancy by design, cluster-level blast radius, platform
-reversibility, cluster-level data gravity, cluster-as-a-product, the two-week onboarding test),
-the platform context files to read, two extra Step 0 checks, review sections P1–P5 that
-**replace** codebase sections 1–5, and the platform completion summary.
-
-In Codebase mode, ignore that file entirely.
-
----
-
-## ADR generation
-
-After all review sections are complete, generate an Architecture Decision Record for each significant decision surfaced or confirmed during the review.
-
-Write ADRs to `docs/adr/` with filename `{NNN}-{slug}.md`. This location is discoverable by engineers browsing the repo, appears in code review alongside the feature PR, and follows the de facto convention (originated from Thoughtworks). If the project already has an established docs convention (e.g. `architecture/decisions/` or `adr/` at the root), use that instead.
-
-```bash
-BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null | tr '/' '-' || echo 'no-branch')
-mkdir -p docs/adr
-```
-
-Each ADR follows the format in `references/adr-template.md`. Load that file when writing an ADR.
-The ADR is read months later by someone with none of your context, so its prose rules are in
-`~/.claude/skills/agentic-standards/references/technical-prose.md`.
-
-**Prototype snippets:** If a short snippet encodes a decision more precisely than prose can — a schema shape, state machine, type definition, or API contract — inline it trimmed to the decision-relevant parts and note it came from a prototype. Do not include working implementation code; only the parts that capture the decision itself.
-
-Ask the user to confirm or amend each ADR individually before writing it to disk. Do NOT batch ADR confirmations.
-
----
-
-## Required outputs
-
-### Service boundary diagram
-An ASCII diagram showing all services, data stores, sync calls, async channels, and external dependencies. This is mandatory — do not skip it even if the architecture seems simple.
-
-### Failure domain map
-An ASCII diagram or table showing which failures cascade vs which are contained. Mandatory.
-
-### ADR log
-A list of all ADRs generated, with their file paths and one-line summaries.
-
-### "NOT in scope" section
-Architectural decisions considered and explicitly deferred, with one-line rationale for each.
-
-### "What already exists" section
-Existing infrastructure, services, or patterns that the plan should reuse — and whether it does.
-
-### TODOS.md updates
-Load `references/todo-capture.md` and follow it — one AskUserQuestion per TODO, never batched.
-
----
-
-## CRITICAL RULE — How to ask questions
-
-Load `references/questioning-protocol.md` for the full protocol. In short: one issue per AskUserQuestion, 2-3 options, map reasoning to a specific instinct, label NUMBER+LETTER. In subagent mode, suppress AskUserQuestion — write to `## Decisions Required` instead.
-
----
-
-## Completion summary
-
-```
-Architect Review complete
-─────────────────────────────────────────────────────
-Step 0:               scope assessed, N implicit decisions surfaced
-Service boundaries:   N issues found
-Consistency/data:     N issues found
-Failure domains:      N issues found
-Technology choices:   N issues found
-Operational topology: N issues found
-─────────────────────────────────────────────────────
-ADRs generated:       N (written to docs/adr/)
-NOT in scope:         written (N items)
-What already exists:  written
-TODOS.md updates:     N items proposed
-─────────────────────────────────────────────────────
-Innovation tokens:    N spent (N flagged as risky)
-Critical gaps:        N (failure modes with no test, no handling, silent)
-─────────────────────────────────────────────────────
-Status: clean | decisions_open
-```
-
-## Review log
-
-After producing the completion summary, print:
-
-```
-Architect Review complete — unresolved decisions: N, ADRs written: N, critical gaps: N
-Status: clean | decisions_open
-```
-
-If any AskUserQuestion went unanswered or the user moved on without deciding, list those as:
-
-**Unresolved decisions that may bite you later:**
-- {issue N}: {one-line description of the deferred decision and its risk}
-
-Never silently default to an option for an unresolved decision.
+# Architecture Review
+
+Assess whether the proposed structure satisfies the intended behavior and operational constraints.
+Own boundaries, data ownership, consistency, and failure/deployment topology. Leave implementation
+sequencing and detailed test adequacy to `codebase-eng-review`; avoid duplicating its review.
+Use platform mode when the change concerns cluster or infrastructure topology.
+
+## Context and scope
+
+Read the request, plan, relevant code/manifests, existing ADRs, and repository conventions. Confirm
+which boundaries change and what must remain compatible. Resolve factual questions from source;
+ask only for missing constraints or consequential choices. Batch independent decisions and reuse
+existing authorization. A review request does not authorize implementing all recommendations.
+
+When a board provides an output path, load
+`board-review/references/subagent-protocol.md` from the installed skills directory. Review its
+fixed snapshot, write only your assigned findings artifact, and propose plan/ADR changes without
+editing shared files. Record unanswered choices for the orchestrator.
+
+## Review dimensions
+
+1. **Boundaries and ownership:** Does each boundary have a coherent responsibility and owner?
+   Trace representative flows and shared data. Business capabilities and technical services can
+   both be valid boundaries; judge coupling and contracts, not the name alone.
+2. **Consistency and data flow:** State invariants, authoritative stores, transaction boundaries,
+   ordering, idempotency, and allowed staleness. A TTL is appropriate when the bounded-staleness
+   contract and failure behavior are explicit; require invalidation only where correctness needs it.
+3. **Failure domains:** Describe what fails together, propagation paths, recovery, and dependencies.
+   Check whether retries, queues, or additional services actually improve the required outcome.
+4. **Technology choices:** Prefer existing capabilities that meet the requirements. Compare new
+   dependencies against complexity, maturity, operability, and migration cost. Search unfamiliar
+   options when needed, without requiring a research project for familiar local choices.
+5. **Deployment topology:** Check isolation, scaling units, storage/network boundaries, upgrade
+   compatibility, and rollback where affected. Do not prescribe microservices, a mesh, or a new
+   datastore without a concrete need.
+
+Load [references/arch-instincts.md](references/arch-instincts.md) for additional design heuristics;
+treat them as prompts to test against requirements. For platform changes load
+[references/platform-mode.md](references/platform-mode.md) and apply only affected dimensions.
+
+Use a diagram when it makes ownership, data flow, or failure propagation easier to assess. A small
+change need not produce a service map, failure-domain map, and ADR solely to fill a template.
+
+## Findings and decisions
+
+For each finding give location, violated requirement or concrete failure, impact, evidence, and
+the smallest adequate fix. Separate defects from optional alternatives and unverified assumptions.
+State effort/risk only to the precision evidence supports. Do not infer a defect from a style
+preference or reward larger scope through a numerical completeness score.
+
+Use [references/questioning-protocol.md](references/questioning-protocol.md) for consequential
+choices and [references/todo-capture.md](references/todo-capture.md) for deferred work. Record
+accepted follow-ups through `prd-workflow`, not a second backlog.
+
+## ADRs and report
+
+Create or amend an ADR only for a significant durable decision and when writing it is within
+scope. Prefer the repository format; otherwise use
+[references/adr-template.md](references/adr-template.md). Include context, decision, real
+alternatives, evidence, costs, and consequences. A legitimate alternative may be rejected on a
+trade-off rather than a single fatal flaw. Reuse an already accepted decision without another
+confirmation loop. Board reviewers propose ADR text for the single writer.
+
+Report reviewed scope/revision, findings by impact, consequential decisions, and coverage gaps.
+No findings is a valid result. An unanswered decision remains open; continue independent review
+rather than pretending it was approved. State what remains before readiness can be established.

@@ -1,261 +1,75 @@
 ---
 name: react-patterns
-description: React component patterns, hooks, state management, performance optimisation, GraphQL integration with Apollo or urql, TypeScript usage, and testing with React Testing Library for production frontend apps.
+description: React guidance for component ownership, controlled inputs, hooks, async state, accessibility, and verification. Preserve the existing framework and state-management conventions.
 license: MIT
-compatibility: opencode
 ---
 
 # React Patterns
 
-Production React patterns — component design, hooks, state, GraphQL integration, and testing.
-Use when designing or reviewing components, implementing custom hooks or context, integrating
-Apollo Client or urql, debugging re-render performance, writing RTL tests, or setting up
-TypeScript for a React project.
+Use existing React, state-management, data-fetching, and styling conventions. Check the project's
+React/framework versions before using newer APIs. Prefer components and hooks that express a
+clear ownership boundary; composition and props are both valid when they keep the API simple.
 
-## Component Design
+## Components and input state
 
-### Function components + TypeScript
+Type the relevant props; do not add configuration or extension points for hypothetical users.
+Use semantic HTML, accessible labels/errors, stable list keys, and explicit button behavior where
+forms could submit accidentally. Forward DOM props deliberately when that is part of the API.
+
+Distinguish component ownership from DOM input control. An input with `value` and an `onChange`
+that updates React state is controlled even when that state is local to the component. An
+uncontrolled input keeps its value in the DOM and can be read via FormData or a ref:
 
 ```tsx
-// Props interface — explicit, no implicit children
-interface UserCardProps {
-  user: User;
-  onEdit?: (id: string) => void;
-  className?: string;
-}
-
-export function UserCard({ user, onEdit, className }: UserCardProps) {
+function SearchForm({ onSearch }: { onSearch: (query: string) => void }) {
   return (
-    <div className={cn("card", className)}>
-      <h2>{user.name}</h2>
-      <p>{user.email}</p>
-      {onEdit && (
-        <button onClick={() => onEdit(user.id)}>Edit</button>
-      )}
-    </div>
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      onSearch(String(new FormData(event.currentTarget).get('query') ?? ''));
+    }}>
+      <label>Search <input name="query" defaultValue="" /></label>
+      <button type="submit">Search</button>
+    </form>
   );
 }
 ```
 
-### Component composition over configuration
+Choose controlled or uncontrolled fields according to validation and interaction needs. Do not
+switch an input between modes during its lifetime. See https://react.dev/reference/react-dom/components/input.
 
-```tsx
-// BAD: prop-driven configuration explosion
-<DataTable
-  showHeader
-  showFooter
-  showPagination
-  showSearch
-  headerContent={...}
-  footerContent={...}
-/>
+## Hooks and async data
 
-// GOOD: composition
-<DataTable>
-  <DataTable.Header>
-    <SearchBar />
-  </DataTable.Header>
-  <DataTable.Body rows={rows} />
-  <DataTable.Footer>
-    <Pagination />
-  </DataTable.Footer>
-</DataTable>
-```
+Derive values during render when they follow directly from props/state. Use effects for
+synchronization with external systems, with accurate dependencies and cleanup. Extract a custom
+hook when it encapsulates reusable behavior or a meaningful boundary, not merely to move lines.
 
-### Controlled vs uncontrolled
+Prefer the project's framework/data-fetching facility for remote data. For manual effect-based
+fetches, define loading/error/stale-data behavior and prevent obsolete requests from updating
+state. Clear an old error on a new request or successful response; otherwise success can retain
+an earlier failure. Abort work when supported, or ignore stale results with effect cleanup.
+A cancellation flag prevents stale updates; it does not cancel the network request itself.
 
-**Controlled** — the parent owns the state; prefer this for forms needing validation, since the
-parent can render errors alongside the value. **Uncontrolled** — the component owns its own state;
-simpler for an isolated input that only reports a final value.
+Represent distinct states explicitly when independent booleans permit impossible combinations.
+A reducer is useful for complex transitions; simple local state does not need a state machine.
 
-```tsx
-// Controlled: value + onChange come from the parent
-function EmailInput({ value, onChange, error }: ControlledProps) {
-  return (
-    <div>
-      <input value={value} onChange={(e) => onChange(e.target.value)} />
-      {error && <span className="error">{error}</span>}
-    </div>
-  );
-}
+## Shared state and GraphQL
 
-// Uncontrolled: state is internal, only the result escapes
-function SearchBar({ onSearch }: { onSearch: (q: string) => void }) {
-  const [query, setQuery] = useState("");
-  return (
-    <input
-      value={query}
-      onChange={(e) => setQuery(e.target.value)}
-      onKeyDown={(e) => e.key === "Enter" && onSearch(query)}
-    />
-  );
-}
-```
+Keep state near its owners. Use context for suitable shared values; consider provider identity
+and update frequency. Preserve an existing Redux/Zustand/other store rather than migrating by
+preference. Do not add a global store for state already managed by a query cache or local form.
 
----
+For GraphQL, use `graphql-patterns` for API contracts and server behavior. Check the installed
+Apollo/urql version for hooks, skip behavior, optimistic updates, cache identity, and test helpers.
+Treat optimistic state as provisional and define error/reconciliation behavior.
 
-## Hooks
+## Performance and testing
 
-### Custom hooks — extract logic from components
+Load [references/performance.md](references/performance.md) after profiling identifies a relevant
+rendering, bundle, or list problem. Do not scatter memoization as a default style rule; consider
+compiler/framework behavior in the actual project.
 
-The pattern: encapsulate state + effects behind a named hook; use the cancellation flag to prevent state updates on unmounted components.
-
-```tsx
-// Canonical shape — data fetching hook with cancellation
-function useUser(id: string) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    fetchUser(id)
-      .then((data) => { if (!cancelled) setUser(data); })
-      .catch((err) => { if (!cancelled) setError(err); })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [id]);
-
-  return { user, loading, error };
-}
-```
-
-The same shape applies to form state (`useForm`) and debounced values (`useDebounce`) — same encapsulation principle, different internal logic.
-
-### useReducer for complex state
-
-```tsx
-type State = {
-  status: "idle" | "loading" | "success" | "error";
-  data: Order[] | null;
-  error: string | null;
-};
-
-type Action =
-  | { type: "FETCH_START" }
-  | { type: "FETCH_SUCCESS"; payload: Order[] }
-  | { type: "FETCH_ERROR"; payload: string };
-
-function reducer(state: State, action: Action): State {
-  switch (action.type) {
-    case "FETCH_START": return { ...state, status: "loading", error: null };
-    case "FETCH_SUCCESS": return { status: "success", data: action.payload, error: null };
-    case "FETCH_ERROR": return { ...state, status: "error", error: action.payload };
-    default: return state;
-  }
-}
-
-function OrderList() {
-  const [state, dispatch] = useReducer(reducer, { status: "idle", data: null, error: null });
-  // ...
-}
-```
-
----
-
-## State Management
-
-### Context — for low-frequency global state
-
-```tsx
-// auth context
-interface AuthContext {
-  user: User | null;
-  login: (credentials: Credentials) => Promise<void>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContext | null>(null);
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-
-  const login = useCallback(async (credentials: Credentials) => {
-    const user = await authService.login(credentials);
-    setUser(user);
-  }, []);
-
-  const logout = useCallback(() => {
-    authService.logout();
-    setUser(null);
-  }, []);
-
-  return (
-    <AuthContext.Provider value={{ user, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth(): AuthContext {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
-  return ctx;
-}
-```
-
-### Zustand — for app-wide client state (prefer over Redux)
-
-```tsx
-import { create } from "zustand";
-import { immer } from "zustand/middleware/immer";
-
-interface CartStore {
-  items: CartItem[];
-  addItem: (product: Product, qty: number) => void;
-  removeItem: (productId: string) => void;
-  clear: () => void;
-}
-
-const useCartStore = create<CartStore>()(
-  immer((set) => ({
-    items: [],
-    addItem: (product, qty) =>
-      set((state) => {
-        const existing = state.items.find((i) => i.product.id === product.id);
-        if (existing) existing.qty += qty;
-        else state.items.push({ product, qty });
-      }),
-    removeItem: (productId) =>
-      set((state) => {
-        state.items = state.items.filter((i) => i.product.id !== productId);
-      }),
-    clear: () => set((state) => { state.items = []; }),
-  }))
-);
-```
-
----
-
-## GraphQL with Apollo Client
-
-For GraphQL integration patterns (queries, mutations, subscriptions, optimistic UI, Federation), see `/graphql-patterns`.
-
-> For the optimistic response pattern in React: pass `optimisticResponse` to `useMutation` with the expected shape — Apollo Client applies it immediately and reconciles on the server response.
-
----
-
-## Performance
-
-Memoisation, code splitting, and virtual lists — load `references/performance.md`. Apply only
-after profiling identifies a real re-render or bundle problem.
-
----
-
-## Testing with React Testing Library
-
-Load `references/testing.md` for component test shape, accessible queries, and the Apollo
-`MockedProvider` setup.
-
----
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---|---|
-| No `key` on a mapped list: `users.map(u => <UserCard user={u} />)` | Stable key from data: `key={u.id}` — never the index unless the list is static |
-| `useEffect(() => { fetch(userId); }, [])` — stale closure over `userId` | List every value the effect reads: `[userId]` |
-| Deriving state in an effect: `setFullName` inside `useEffect` on `[first, last]` | Compute inline during render — no state, no effect: ``const fullName = `${first} ${last}` `` |
-| Calling a hook conditionally: `if (isAdmin) { useQuery(ADMIN_QUERY) }` | Call unconditionally and branch on options: `useQuery(ADMIN_QUERY, { skip: !isAdmin })` |
-| Spreading unknown props into the DOM to "stay flexible" | Declare the props interface explicitly; pass `className`/`children` deliberately |
+Load [references/testing.md](references/testing.md) for accessible React Testing Library queries
+and integration examples. Use the installed library version and `tdd-standards` to select checks.
+Verify observable interactions, validation, loading/failure/recovery, and accessibility relevant
+to the change. Include state transitions such as failed fetch followed by success when affected.
+Run the project's type/build checks as well as relevant tests; report unavailable verification.

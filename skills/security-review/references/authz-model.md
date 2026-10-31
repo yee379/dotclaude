@@ -1,10 +1,10 @@
 # Authorisation Model Review
 
-Loaded at §4.3, after `rbac-patterns.md`. **Trigger:** the change adds or modifies a role,
+**Trigger:** the change adds or modifies a role,
 permission, scope, ownership rule, sharing or invitation feature, admin capability, API token
 type, or any place an authorisation decision is made.
 
-Step 1 and §4.3 verify each entrypoint **has** a decision. This asks whether the **model those
+The entrypoint review verifies effective controls on protected access paths. This asks whether the **model those
 decisions implement** is coherent. A system where every endpoint checks something, but the
 somethings do not compose, fails in ways per-endpoint review cannot see — because each individual
 check is correct.

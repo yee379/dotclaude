@@ -1,10 +1,10 @@
 # Resilience and Idempotency Review
 
-Loaded at §5 of `/codebase-eng-review`. **Trigger:** the change adds or modifies any outbound
+Load during the resilience review in `/codebase-eng-review`. **Trigger:** the change adds or modifies any outbound
 network call, queue consumer, webhook handler, scheduled job, retry, or mutation that a client
 can submit more than once. If none apply, state "no new delivery or failure surface" and skip.
 
-`/codebase-arch-review` §3 asks *what happens when a dependency is down* at the architecture
+The failure-domain review in `/codebase-arch-review` asks *what happens when a dependency is down* at the architecture
 level. This file checks that the **implementation** actually handles it — the timeout is set, the
 retry is bounded, the handler survives a redelivery. `/security-review` owns TOCTOU as an attack;
 this is the correctness view of the same shape.
@@ -157,5 +157,5 @@ One row per new mutating or outbound codepath. An empty cell is a finding.
 |---|---|---|---|---|---|---|
 | `POST /orders` | client retry ×N | no | `Idempotency-Key` header | 5 s | none | order row, no charge |
 
-**STOP.** One AskUserQuestion per gap, never batched. For each, state the concrete failure —
+Record concrete gaps; ask only for consequential unresolved choices, batching independent decisions. For each, state the concrete failure —
 "a queue redelivery double-charges at `billing.py:88`" — not "consider idempotency".

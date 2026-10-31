@@ -1,8 +1,8 @@
 # PLATFORM #<N> — <Title>
 
 > **Priority:** 🟡 P2 — Medium
-> **Status:** 🔄 In Progress
-> **Branch:** `platform/<slug>`
+> **Status:** ⬜ Open
+> **Branch:** —
 > **PR:** #<number> (or — if not yet raised)
 > **Created:** YYYY-MM-DD
 > **Applied:** — (fill in date when live in cluster)
@@ -69,7 +69,7 @@ Omit it where the Problem Statement is the whole argument.
 | F-2 | Namespace quota admits the requested CPU | `kubectl describe quota -n <ns>` | — |
 
 Every row names the command that settles it. Record an unresolved row as an accepted assumption
-rather than leaving it blank, per `draft-prd` Phase 2.5.
+rather than leaving it blank, per the `draft-prd` feasibility guidance.
 
 ---
 
@@ -205,9 +205,10 @@ faster than code; re-derive before each apply.
 
 ## Board Review
 
-> *Populated by `/board-review` after the board completes. Do not fill manually.*
+> *Optional: populated by `/board-review` when requested or required. Open tasks may proceed
+> directly to implementation when sufficiently specified and no gate is explicitly required.*
 
-**Verdict:** CLEAR TO APPLY | CLEAR WITH WARNINGS | BLOCKED | UNSTABLE
+**Verdict:** Not requested | CLEAR TO APPLY | CLEAR WITH WARNINGS | BLOCKED | UNSTABLE
 **Date:** YYYY-MM-DD
 **Rounds:** N
 

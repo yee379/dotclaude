@@ -1,6 +1,6 @@
 # Correctness Classics
 
-Loaded at §7 of `/codebase-eng-review`. These are the defects that are found in production and
+Load for affected correctness concerns in `/codebase-eng-review`. These are the defects that are found in production and
 almost never in review — not because they are subtle, but because nobody is looking for them.
 Each section is cheap to check and expensive to miss.
 

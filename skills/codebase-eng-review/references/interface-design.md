@@ -1,9 +1,9 @@
 # Interface, Contract, and Coupling Review
 
-Loaded at §2 of `/codebase-eng-review`, after the DRY and module-split checks. **Trigger:** the
+Load when reviewing changed interfaces in `/codebase-eng-review`. **Trigger:** the
 change adds or modifies any public function, method, class, schema, or module boundary.
 
-`/codebase-arch-review` §1 checks whether the *service* boundaries are in the right place. This
+The boundary review in `/codebase-arch-review` checks whether the *service* boundaries are in the right place. This
 file checks the boundaries inside them — the signatures, error contracts, and types that decide
 whether the code is pleasant or miserable to change in a year. It is the highest-leverage section
 for long-term maintainability and the one most often skipped, because nothing here is *broken*.
@@ -15,7 +15,7 @@ for long-term maintainability and the one most often skipped, because nothing he
 | Anti-pattern | Example | Why it costs | Fix |
 |---|---|---|---|
 | Boolean trap | `render(doc, True, False)` | Unreadable at the call site; every reader opens the definition | Enum, or keyword-only args |
-| Flag that switches behaviour | `sync(dry_run=True)` branching the whole body | Two functions wearing one name; tests must cover both through one door | Split them |
+| Flag hiding unrelated operations | A mode flag selects unrelated workflows | Contracts and tests become difficult to understand | Split unrelated operations; keep coherent preview/apply modes when useful. |
 | Primitive obsession | `transfer(str, str, float)` | Nothing stops `transfer(to, from, …)`; money as float (see `correctness-classics.md`) | `NewType`/dataclass for IDs, `Decimal` for money |
 | Too many parameters | 6+ positional args | Call sites become unreadable and mis-ordered | A parameter object, or the function does two things |
 | Optional arg that changes the return shape | `fetch(id, expand=True)` returning a different type | Callers must branch on what they passed | Two functions, or one shape |
@@ -112,6 +112,6 @@ Everything ambiguous should be resolved once, at the edge, and never again:
 For each new or modified public interface, one line: **what it hides**, **what it exposes**, and
 **what a caller can still get wrong**. That third column is the review's real product.
 
-**STOP.** One AskUserQuestion per issue. Map each recommendation to a stated preference —
+Record concrete gaps; ask only for consequential unresolved choices, batching independent decisions. Map each recommendation to a stated preference —
 "explicit over clever" for boolean traps, "engineered enough" for knob proliferation, "minimal
 diff" when declining to restructure something that merely offends.

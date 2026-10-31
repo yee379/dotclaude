@@ -1,252 +1,75 @@
 ---
 name: code-review
-description: Structured backend and DevOps code review covering correctness, security, performance, database safety, Kubernetes manifests, GraphQL resolvers, Python quality, and test coverage gaps.
+description: Review code or infrastructure diffs for demonstrated correctness, security, data, concurrency, operational, and test defects. Classify findings by impact and report verification limits.
 license: MIT
-compatibility: opencode
 ---
 
 # Code Review
 
-Systematic review for backend services, APIs, infrastructure code, and Kubernetes workloads. Use
-when reviewing a PR before merge, auditing a diff before staging or production, doing a targeted
-security or performance pass, or checking manifests before deployment.
+Review the intended behavior and changed contracts for correctness, security, data safety, and
+operational regressions. Read the request/PR, relevant diff, surrounding implementation, tests,
+and repository conventions. Record the reviewed revision and comparison range.
 
-## Step 1 — Understand intent
+## Scope and passes
 
-Before reading code: what is this change supposed to do (PR description, commits, linked
-tickets)? What is the blast radius (services affected, data migrations, API changes)? What
-environment does it land in first?
+First inspect correctness, authorization, data integrity, races, and failure behavior. Then inspect
+applicable performance, infrastructure, GraphQL, test, and maintainability concerns. Pass order
+prioritizes attention; **any section may reveal a blocker**. Severity follows demonstrated impact,
+not a checklist category. Review only relevant domains unless a full audit is requested.
 
-## Step 2 — Two passes
+On re-review, check prior findings and changed behavior, including affected callers, contracts,
+and unchanged code needed to establish correctness. Do not forbid examining unchanged context.
 
-**Pass 1 blocks the PR:** correctness & logic · security · data safety · races & concurrency.
-**Pass 2 is informational:** performance · error handling · Kubernetes · GraphQL · test coverage ·
-code quality.
+## Checklist
 
-As the merge gate (`prd-workflow` § Opening a PR), walk Pass 1 plus each Pass 2 section the diff
-touches — performance for query changes, error handling for new error paths, Kubernetes for
-manifests, GraphQL for resolvers, test coverage for new code paths. Walk all of Pass 2 only on
-request. A Pass 2 finding never blocks, so walking a section the diff does not touch adds latency
-and no safety.
+- **Behavior:** accepted requirements, empty/zero/negative values, boundaries, new state/enum
+  handling, ordering, and compatibility. A default branch that raises is not proof every required
+  enum behavior has been implemented.
+- **Security:** trust boundaries, input validation, parameterized queries, authentication and
+  effective authorization, tenant isolation, sensitive logs/errors, and secret handling. Use
+  `security-review` for a deeper threat model or adversarial audit when needed.
+- **Data:** transaction scope, positive/valid amounts, migration compatibility, backfill limits,
+  constraints, indexes, and rollback. A conditional single-row update is not a multi-step transaction.
+- **Concurrency:** check-then-act races, shared state, locking, idempotency, cancellation, and
+  task/resource lifetime. Verify the database driver's actual result and transaction semantics.
+- **Failure paths:** partial side effects, outages versus missing records, timeouts, retries,
+  leaked internals, and reliable cleanup. Do not convert every infrastructure error to a 404.
+- **Performance:** bounded queries/work, N+1, blocking event-loop I/O, memory, and amplification.
+  Support optimization findings with a concrete cost or failure scenario.
+- **Infrastructure:** immutable artifact references where required, resource budgets, applicable
+  probes, draining, identity/RBAC, secrets, network boundaries, and rollout safety. Avoid invented
+  resource values or mandatory probes/PDBs for workloads that do not need them.
+- **GraphQL:** request-scoped loaders, bounded expensive fields, authorization on protected access
+  paths, schema/error compatibility, and subscription isolation.
+- **Tests:** meaningful assertions for changed rules and relevant failure paths, realistic fixtures,
+  regressions that would fail before the fix, and remaining coverage gaps.
+- **Maintainability:** unnecessary code, duplicated rules, misleading names/comments, accidental
+  coupling, and inconsistency with local conventions. Style preferences alone are not defects.
 
-**Re-run after BLOCKED:** confirm each prior blocking finding is fixed, then walk Pass 1 over only
-the lines changed since the reviewed commit (`git diff <reviewed-sha>..HEAD`). Do not re-walk the
-unchanged diff. A new blocking defect in the changed lines still blocks.
+Load [references/correctness-examples.md](references/correctness-examples.md) when reviewing
+multi-step transfers or filesystem containment. Consult `code-standards` references and matching
+language skills only for the domains the change actually touches.
 
----
+## Evidence and severity
 
-## Pass 1: Critical
+Before reporting, re-read the candidate in context and trace a concrete failure scenario. Include
+location, trigger/preconditions, impact, and a specific fix. If an important fact is unknown,
+record a coverage gap or question rather than presenting a hypothetical exploit as confirmed.
 
-### 1. Correctness & logic
+- **CRITICAL:** a demonstrated defect whose impact prevents safe/correct merge under project policy.
+- **WARNING:** a real issue that should be addressed or explicitly deferred with rationale.
+- **INFO:** a useful nonblocking improvement or limitation.
 
-Does the code do what the description says? Are empty collections, `None`, zero, and negatives
-handled? Off-by-one in loops, pagination, slicing? Does every `if` have the right `else`? Are new
-enum/status values handled **everywhere** they are switched on?
+Do not lower severity because a finding appeared in the second pass. Do not inflate severity to
+compensate for incomplete investigation. Follow an applicable repository severity scheme instead
+when one exists, and state how it maps to the merge decision.
 
-```python
-# BAD: new enum value not handled
-def handle_status(status: OrderStatus):
-    if status == OrderStatus.PENDING:
-        return queue_order()
-    elif status == OrderStatus.SHIPPED:
-        return notify_customer()
-    # MISSING: CANCELLED, RETURNED — silent no-op
+## Report and gate
 
-# GOOD: explicit exhaustive handling
-def handle_status(status: OrderStatus):
-    match status:
-        case OrderStatus.PENDING: return queue_order()
-        case OrderStatus.SHIPPED: return notify_customer()
-        case OrderStatus.CANCELLED: return cancel_order()
-        case _: raise ValueError(f"Unhandled status: {status}")
-```
+List findings by impact, with `file:line`, evidence, and fix. Then state reviewed scope/revision,
+meaningful checks run, and validation gaps. A clean review is valid; do not invent findings.
 
-### 2. Security
-
-Hardcoded secrets in code or config? User input reaching SQL, file paths, shell commands, or
-`eval`? Authentication on every protected endpoint? Authorisation — can user A reach user B's
-resources? PII or tokens in logs? CORS, rate limiting, and security headers configured?
-
-```python
-# BAD: SQL injection
-query = f"SELECT * FROM users WHERE email = '{email}'"
-
-# GOOD: parameterised
-query = "SELECT * FROM users WHERE email = $1", [email]
-
-# BAD: path traversal
-path = f"/data/uploads/{user_input}"
-
-# GOOD: sanitise and constrain
-path = base_dir / Path(user_input).name  # strip directory components
-assert path.parent == base_dir           # confirm still inside base
-```
-
-For anything beyond this — attack surface enumeration, the authorisation model, injection sinks,
-supply chain — use `/security-review`.
-
-### 3. Data safety
-
-Are migrations backward-compatible — can the old app still run during rollout? Any `DROP`,
-`TRUNCATE`, or `DELETE` without `WHERE`, and is it intentional? New `NOT NULL` columns without
-defaults on populated tables? Index creation using `CONCURRENTLY`? Bulk updates batched to avoid
-long transactions?
-
-```sql
--- BAD: locks entire table during migration
-ALTER TABLE orders ADD COLUMN notes TEXT NOT NULL;
-
--- GOOD: backward-compatible sequence
-ALTER TABLE orders ADD COLUMN notes TEXT;                    -- deploy
-UPDATE orders SET notes = '' WHERE notes IS NULL;            -- backfill
-ALTER TABLE orders ALTER COLUMN notes SET NOT NULL;          -- later
-
--- BAD: blocks table          -- GOOD: non-blocking
-CREATE INDEX idx_orders_status ON orders(status);
-CREATE INDEX CONCURRENTLY idx_orders_status ON orders(status);
-```
-
-### 4. Races & concurrency
-
-Check-then-act without locking (TOCTOU)? Optimistic locking needed for concurrent updates? Async
-results checked before use? Shared mutable state across tasks or threads?
-
-```python
-# BAD: TOCTOU race
-async def transfer(from_id, to_id, amount):
-    balance = await get_balance(from_id)
-    if balance >= amount:          # another request can run here
-        await debit(from_id, amount)
-        await credit(to_id, amount)
-
-# GOOD: atomic update with condition
-async def transfer(from_id, to_id, amount):
-    updated = await db.execute(
-        "UPDATE accounts SET balance = balance - $1 "
-        "WHERE id = $2 AND balance >= $1 RETURNING id",
-        amount, from_id
-    )
-    if not updated:
-        raise InsufficientFundsError()
-    await credit(to_id, amount)
-```
-
----
-
-## Pass 2: Informational
-
-### 5. Performance
-
-N+1 queries — related records fetched in a loop? Missing indexes on `WHERE`/`JOIN`/`ORDER BY`
-columns? Unbounded queries on large tables? Synchronous I/O on an async event loop? Expensive
-per-request computation that could be cached?
-
-```python
-# BAD: N+1
-orders = await Order.all()
-for order in orders:
-    user = await User.get(order.user_id)  # N queries
-
-# GOOD: batch fetch
-orders = await Order.all().prefetch_related("user")
-```
-
-### 6. Error handling
-
-Exceptions caught at the right level — not too broad, not swallowed? Error responses free of
-stack traces and SQL? Retries with backoff for transient failures? Partial batch failures handled?
-
-```python
-# BAD: swallows everything
-try:
-    result = process()
-except Exception:
-    pass
-
-# BAD: exposes internals
-except Exception as e:
-    return {"error": str(e), "traceback": traceback.format_exc()}
-
-# GOOD: handle specifically, log internally, return safe message
-except ValidationError as e:
-    raise HTTPException(400, detail=e.user_message)
-except Exception:
-    logger.exception("Unexpected error processing request")
-    raise HTTPException(500, detail="Internal server error")
-```
-
-### 7. Kubernetes / infrastructure
-
-Image tag pinned (not `:latest`)? Resource requests and limits set? Liveness and readiness probes?
-Secrets from vault/external-secrets rather than the manifest? `PodDisruptionBudget` for critical
-services? `terminationGracePeriodSeconds` covering request drain? ServiceAccount least-privilege?
-Network policy egress rules updated?
-
-```yaml
-# BAD
-image: myapp:latest
-# no resources, no probes, no PDB
-
-# GOOD
-image: myapp:1.4.2
-resources:
-  requests: { cpu: 100m, memory: 128Mi }
-  limits: { cpu: 500m, memory: 512Mi }
-readinessProbe:
-  httpGet: { path: /readyz, port: 8080 }
-  initialDelaySeconds: 5
-  periodSeconds: 10
-```
-
-### 8. GraphQL
-
-DataLoaders for related fields, or N+1 in resolvers? Mutations returning errors in the payload
-rather than throwing? Auth checks inside resolvers, not only at the gateway? New list fields
-paginated? Subscription topics namespaced per resource?
-
-### 9. Test coverage
-
-Are new code paths exercised? Both happy path **and** error/edge cases? Integration tests for new
-endpoints? Mocks realistic against the actual interface? Any test asserting only "it doesn't
-throw" or "it renders" — is it meaningful?
-
-### 10. Code quality
-
-Dead code introduced (unreachable branches, unused imports, commented-out blocks)? Magic numbers
-or strings without named constants? Functions over ~50 lines that could decompose? Naming
-consistent with the surrounding codebase? A business rule, validation, or constant copied instead
-of reused? Comments explaining *why*, not *what*?
-
----
-
-## Output
-
-**Verify before reporting.** Before writing a `[CRITICAL]` or `[WARNING]` line, re-read the
-flagged lines once more and confirm the failure scenario actually triggers against this code — not
-a pattern that merely resembles one of the examples above. A finding that doesn't survive that
-check is dropped, not downgraded to `[INFO]`.
-
-```
-[SEVERITY] file:line — Problem description
-Fix: Specific recommended fix
-```
-
-`[CRITICAL]` must fix before merge (correctness, security, data safety) · `[WARNING]` should fix,
-discuss to defer · `[INFO]` worth noting, can be follow-up.
-
-```
-Review @ <short-sha>: N issues — X critical, Y warnings, Z informational
-```
-
-## Merge gate
-
-Before approving any PR touching production paths, confirm the Pass 1 sections were walked and
-each line below holds wherever the diff touches it:
-
-- [ ] No hardcoded secrets; all SQL parameterised
-- [ ] Auth + authz on protected endpoints
-- [ ] Migrations backward-compatible; no unbounded queries on large tables
-- [ ] Enum/status changes handled exhaustively
-- [ ] Error responses don't leak internals
-- [ ] New manifests have resources + probes
-- [ ] Tests cover new paths, happy and error
+A readiness statement requires no unresolved blockers and completion of applicable project checks.
+Distinguish static inspection, executed checks, and unavailable checks. Do not claim approval or
+production readiness beyond the scope actually reviewed. Review does not itself authorize edits,
+merge, deployment, or acceptance of a material risk.

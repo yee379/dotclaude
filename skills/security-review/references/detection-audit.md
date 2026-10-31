@@ -1,6 +1,6 @@
 # Detection, Audit, and Forensic Readiness
 
-Loaded at §4.13. **Trigger:** always.
+**Trigger:** changes to security-relevant behavior, audit obligations, or meaningful incident-detection paths.
 
 Everything else in this skill is prevention. This asks: **if this were exploited, would we know —
 and could we reconstruct it?** Breaches are usually reported by a third party weeks later, and
@@ -86,7 +86,7 @@ is a log line.
 - **Blast radius:** what else authenticates with this credential, key, or service account? If the
   answer requires reading code, that is the gap
 
-## 6. The tension with §4.8
+## 6. Balance detection and data protection
 
 Detection wants context; data protection forbids it. They resolve at one line: **log identifiers
 and decisions, never payloads and secrets.** Where a body genuinely aids investigation, redact at
@@ -96,7 +96,7 @@ the emitter, not at the query.
 
 ## Findings
 
-A missing audit event is a finding, not a recommendation. Typically **medium**. **High** where
-the unlogged action is a privilege change, impersonation, bulk export, or credential mint — the
-absence destroys the only evidence the attack would have left, so the impact is that of an
-undetectable compromise. Absent detection never lowers the severity of a preventable flaw.
+A missing required audit event is a control gap; establish the requirement and concrete
+consequence before assigning severity. Optional signals are hardening recommendations. Follow
+`severity-rubric.md` rather than assigning severity from the event name alone. Detection gaps
+do not reduce the severity of an independently established preventive-control failure.

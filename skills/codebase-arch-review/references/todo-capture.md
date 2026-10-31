@@ -1,23 +1,15 @@
-# TODO Capture Protocol
+# Capture Deferred Work
 
-Shared by `/codebase-arch-review`, `/codebase-eng-review`, and `/codebase-design-review`. Loaded
-at the end of a review, when surfacing deferred work.
+Separate confirmed defects from optional improvements. For a useful follow-up, record the problem,
+evidence/location, desired outcome, prerequisites, and enough context for a later contributor.
+Preserve links to the source review or incident.
 
-**Present each potential TODO as its own AskUserQuestion. Never batch — one per question. Never
-silently skip this step.**
+Use the repository's existing backlog. In this skill suite, `prd-workflow` owns `TODO.md` and
+`todo/<number>-<slug>.md`; do not introduce `TODOS.md` or another tracking format.
 
-For each, describe:
+If backlog updates are authorized, persist accepted items through that workflow. Otherwise present
+a concise grouped proposal without a compulsory question per item. Do not expand the current
+implementation merely because a review found an opportunity.
 
-- **What:** one-line description of the work.
-- **Why:** the concrete problem it solves or value it unlocks.
-- **Pros:** what you gain by doing it.
-- **Cons:** cost, complexity, or risk of doing it.
-- **Context:** enough that someone picking this up in 3 months understands the motivation, the
-  current state, and where to start.
-- **Depends on / blocked by:** prerequisites or ordering constraints.
-
-Then offer: **A)** Add to TODOS.md · **B)** Skip — not valuable enough · **C)** Build it now in
-this PR instead of deferring.
-
-**Do not append vague bullet points.** A TODO without context is worse than no TODO — it creates
-false confidence that the idea was captured while actually losing the reasoning.
+Board reviewers put proposals in their own `## Opportunities` section. The orchestrator owns
+shared task/index edits and records which proposals were accepted or deferred.

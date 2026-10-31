@@ -8,16 +8,16 @@
 
 | Status | Codebase | Platform |
 |--------|----------|----------|
-| 📋 Preparing | `draft-prd` not yet run | `draft-prd` not yet run |
-| ⬜ Open | draft-prd complete, awaiting `/board-review` | draft-prd complete, awaiting `/board-review` |
+| 📋 Preparing | task being described/planned | task being described/planned |
+| ⬜ Open | available to implement directly or review, unless a gate is explicitly required | available to implement directly or review; applying still requires authorization |
 | 🔎 In Review | board-review actively running | board-review actively running |
 | 🔍 Reviewed | plan approved, ready to implement | plan approved, ready to apply |
 | 🔄 In Progress | active development | active work |
 | 🏁 Implementation Done | code complete, PR not yet raised | complete, PR not yet raised |
-| 🧪 Code Review | `/code-review` running, must CLEAR before a PR is raised | `/code-review` running, must CLEAR before a PR is raised |
+| 🧪 Code Review | requested/required code review running | requested/required code review running |
 | 👀 PR Open | PR raised, awaiting merge | PR raised, awaiting merge |
-| ✅ Merged | merged to main, not yet deployed | merged to main, not yet applied |
-| ✅ Complete | `/closeout-prd` done: docs updated, version matches `VERSION` | `/closeout-prd` done: docs updated |
+| ✅ Merged | merged to the intended destination branch, not yet deployed | merged to the intended destination branch, not yet applied |
+| ✅ Complete | closeout done; docs and actual shipped release recorded | closeout done; docs and actual shipped release recorded |
 | 🚀 Deployed / Applied | live in production | live in cluster |
 | ❌ Won't Do | cancelled, reason noted in task file | cancelled, reason noted in task file |
 

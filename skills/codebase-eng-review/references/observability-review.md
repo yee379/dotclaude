@@ -1,7 +1,7 @@
 # Observability Review
 
-Loaded at §6 of `/codebase-eng-review`. **Trigger:** always — every change adds a codepath that
-can fail.
+Load during `/codebase-eng-review` when changed runtime behavior introduces or alters failures
+that operators need to detect or diagnose. Skip prose-only changes and unaffected telemetry.
 
 Cognitive pattern #5 is "design for tired humans at 3am". This file is where that becomes a
 check. The test to apply throughout:
@@ -17,8 +17,8 @@ check. The test to apply throughout:
 
 ## 1. Signal per codepath
 
-Every new codepath from the §3 test diagram gets a row. A path with no failure signal is a path
-that can be broken for a week without anyone knowing.
+For significant changed runtime paths, identify the signal needed to detect and diagnose
+meaningful failures. Reuse existing signals where they suffice; not every helper needs a metric.
 
 | Codepath | Success signal | Failure signal | Latency recorded | Anyone paged? |
 |---|---|---|---|---|
@@ -56,7 +56,7 @@ logger.error(f"user {user} failed")    # __repr__ of an ORM object, or a PII lea
       filtered by tenant in the aggregator
 - [ ] Log level is honest: `error` means someone should look; a retryable blip is `warning`.
       A path that logs `error` on every normal 404 trains the team to ignore errors
-- [ ] No secrets or PII in the context — see `/security-review` §4.8. The two requirements
+- [ ] No secrets or PII in the context — see the data-governance reference in `/security-review`. The two requirements
       conflict at exactly one point: the *identifier* is what the on-call needs; the *payload*
       is what leaks. Log IDs, not bodies
 
@@ -122,5 +122,5 @@ or **nothing at all**. Anything in the third category with user-visible impact i
 - The silent-failure list from §5, each classified alert / log / nothing
 - For each new metric: its label set and what bounds the cardinality
 
-**STOP.** One AskUserQuestion per gap. For silent failures with user-visible impact, recommend
+Record concrete gaps; ask only for consequential unresolved choices, batching independent decisions. For silent failures with user-visible impact, recommend
 the signal explicitly — which metric, which label, which alert condition.

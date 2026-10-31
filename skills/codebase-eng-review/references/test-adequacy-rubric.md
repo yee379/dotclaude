@@ -1,6 +1,6 @@
 # Test Adequacy Rubric — Codebase Changes
 
-Loaded at §3 of `/codebase-eng-review`, after the test diagram. The diagram says **what** needs
+Load during the verification review in `/codebase-eng-review`. The diagram says **what** needs
 testing; this file judges whether the proposed tests are **worth having**. `/tdd-standards` owns
 how to write them during implementation — this is the gate on the plan.
 
@@ -14,16 +14,16 @@ The governing question is not "are there tests?" but:
 
 | Change type | Required coverage |
 |---|---|
-| New behaviour | Unit test per branch · integration test across the real seam (DB, serialiser, client) · one E2E on the critical path |
-| **Bug fix** | A test that **fails against the current code**, written first. Without it the bug is not fixed — it is moved |
-| Refactor | The existing suite passes **unchanged**. If tests must be edited, this is a behaviour change mislabelled as a refactor |
+| New behaviour | Checks that establish changed rules and relevant failure paths; choose unit, integration, or E2E by risk and existing project policy. |
+| **Bug fix** | A regression check that fails for the intended defect when practical; document reproduction limits and existing checks used. |
+| Refactor | Preserve observable behavior; fixture/import updates may be needed without a behavior change. Ensure changed tests retain meaningful assertions. |
 | New external dependency | A test against a real or containerised instance, not only a mock (see §3) |
 | New error path | A test that triggers the error, not just the happy path |
 | Performance change | A benchmark or an assertion with a number in it |
 | Security control | An automated **negative** test — the denied case returns denied. Cross-ref `/security-review` |
 | Concurrency / idempotency | A test that runs the operation twice, or two workers concurrently, and asserts the invariant |
 | Migration | Forward applied to realistic data, **and** rollback applied, both asserted |
-| LLM / prompt change | Named eval suites, added cases, baseline to compare — per `SKILL.md` §3 |
+| LLM / prompt change | Named eval suites, added cases, baseline to compare — per the verification review in `SKILL.md` |
 
 A plan proposing less than its change type requires is **incomplete**, not "lightly tested".
 
@@ -124,4 +124,4 @@ a real failure is ignored too.
 Record the verdict as a table — dimension, adequate/inadequate, the plan's own step that covers
 it or the gap. Do not soften a blocking finding into a warning.
 
-**STOP.** One AskUserQuestion per gap. Never batch.
+Record concrete gaps; ask only for consequential unresolved choices, batching independent decisions.

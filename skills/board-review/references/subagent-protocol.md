@@ -1,25 +1,20 @@
-# Subagent Protocol — Reviewers Running Inside /board-review
+# Board Reviewer Contract
 
-Shared by `codebase-arch-review`, `codebase-eng-review`, `codebase-ux-review`, `doc-review`,
-and `security-review`. The orchestrator provides two paths:
+The orchestrator supplies `Plan file:`, the reviewed source revision/snapshot, scope, prior findings,
+and a unique `Output file:` such as `todo/review/<slug>/round-1-er.md`.
 
-- `Plan file:` — path to read from disk
-- `Output file:` — path to write findings to (e.g. `todo/review/<slug>/round-N-<xx>.md`)
+## Ownership
 
-**If an output file path was provided, follow this protocol exactly.**
+Read the fixed snapshot and relevant source. Write only the assigned output artifact. Do not edit
+the shared plan, source, index, ADRs, or other reviewers' files, even if your standalone skill
+normally does so. Return proposed edits for the orchestrator to apply sequentially. Investigate
+cross-domain contracts when relevant and name assumptions the excerpt does not establish.
 
-**Register.** The findings file is an artifact other people read, so write it in normal prose:
-full sentences, articles intact, quoted evidence verbatim. Compressed chat style does not apply
-here. Keep it tight — no preamble, no narration, no restating the plan back — but do not drop
-articles or write fragments. Prose quality rules are in
-`~/.claude/skills/agentic-standards/references/no-ai-slop.md`, and the voice, tense, and
-evidence-marking rules for a findings file are in the same directory's `technical-prose.md`.
+## Output
 
-## 1. Write the skeleton first
+Create the artifact with these headings, then update it as meaningful checkpoints finish:
 
-Before any analysis, create the output file:
-
-```
+```markdown
 ## Summary
 _(written last)_
 
@@ -39,48 +34,26 @@ _(in progress)_
 IN PROGRESS
 ```
 
-## 2. Write after every checkpoint
+Use stable finding IDs. Each confirmed issue gives location, trigger/preconditions, concrete
+impact, evidence, and a proposed fix. Use `Severity: blocking` for a demonstrated blocker under
+the applicable review policy so existing summary helpers can recognize it. Keep unverified leads
+and coverage gaps separate from confirmed vulnerabilities; add a section when needed.
 
-Each skill names its own checkpoints (its review sections or scored dimensions). After each one:
+Opportunities are optional improvements, not review blockers. For consequential decisions lacking
+authorization/evidence, use `### Decision:` entries with options and a recommendation. Do not ask
+the user directly from a reviewer. Continue independent analysis; an assumption is not approval.
 
-- Append new issues/findings to `## Issues`
-- Append non-defect ideas — feasibility doubts, simpler/cheaper alternatives, things worth doing
-  but not required to ship — to `## Opportunities`. These do not count toward the `design:`/
-  `precision:` ratio and do not drive round iteration; they are carried into the task file's
-  follow-ups by the orchestrator after the review completes.
-- Append any new `### Decision:` entries to `## Decisions Required`
-- Append any plan amendments made, each tagged per §2a
-- Do NOT wait until the end — write each checkpoint's findings immediately
+`## Amendments` contains **proposed** patches, not claims that you edited the plan. Tag proposals
+`design:` when they change intended behavior or feasibility and `precision:` for factual/textual
+corrections without behavior change. Name the finding each closes. The orchestrator decides
+verification from impact and affected contracts, not amendment count alone.
 
-## 2a. Tag every amendment `design:` or `precision:`
+## Completion
 
-Each line in `## Amendments` carries exactly one prefix:
+Write the final summary and replace the first Status value only after completing the assigned
+scope. Use exactly `PASS`, `PASS WITH WARNINGS`, or `FAIL`; retain `IN PROGRESS` if interrupted.
+Use FAIL for an unresolved blocker or missing required evidence preventing clearance. Use warnings
+for nonblocking findings and clearly stated limits. Do not leave duplicate Status headings.
 
-- `design:` — the plan as written would produce wrong, unsafe, or unbuildable behaviour. Fixing it
-  changes what gets built.
-- `precision:` — the plan disagrees with itself or with the repo: stale citation, duplicated value,
-  a rule restated inconsistently, an over-scoped claim, a row in the wrong delivery slice. Fixing it
-  changes only the text.
-
-End the section with `TOTAL: N design, M precision`.
-
-The orchestrator decides whether to spend another round based on the `design:` count alone, so the
-tag must be honest both ways: a design defect tagged `precision:` ships a real bug; a precision fix
-tagged `design:` forces a needless round.
-
-**Precision ceiling.** Past ~10 precision amendments, stop editing and collapse the remainder into a
-single `## Issues` line — "N further precision defects of the same class" — with the list beneath it.
-An undifferentiated wall of cosmetic edits is indistinguishable from instability, and it gets plans
-blocked that nobody found fault with.
-
-## 3. Suppress AskUserQuestion
-
-Do not call AskUserQuestion. For every decision point, write a structured `### Decision:` entry
-in `## Decisions Required` and continue with the best safe default, documenting the assumption
-explicitly.
-
-## 4. Write ## Summary and final ## Status last
-
-Replace the `_(written last)_` placeholder only after all checkpoints are complete. Set
-`## Status` to `PASS` | `PASS WITH WARNINGS` | `FAIL` — unless the skill defines its own
-scoring thresholds, which take precedence.
+Distinguish static analysis from executed checks. A clean review is valid. Preserve evidence and
+prior finding resolutions so the orchestrator can retain a complete round history.

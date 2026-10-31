@@ -1,62 +1,39 @@
 ---
 name: strategic-compact
-description: Suggests manual context compaction at logical intervals to preserve context through task phases rather than arbitrary auto-compaction.
-origin: ECC
+description: Preserve recoverable task state and suggest host-supported compaction at useful boundaries in long sessions.
+metadata:
+  origin: ECC
 ---
 
-# Strategic Compact Skill
+# Strategic Compaction
 
-Suggests manual `/compact` at strategic points rather than arbitrary auto-compaction. Use in long
-sessions near context limits, multi-phase tasks (research → plan → implement → test), when
-switching between unrelated tasks, and when responses degrade under context pressure.
+Preserve recoverable state before context compaction in long or multi-phase sessions. Suggest
+compaction when context pressure or a substantial phase boundary makes it useful; a fixed number
+of tool calls alone is not evidence that compaction is needed.
 
-## How it works
+## Persist a handoff
 
-`suggest-compact.js` runs on PreToolUse (Edit/Write): it counts tool invocations, suggests at a
-threshold (`COMPACT_THRESHOLD`, default 50), then reminds every 25 calls after that.
+Use an existing task file or a concise session note. Record:
 
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit",
-        "hooks": [{ "type": "command", "command": "node ~/.claude/skills/strategic-compact/suggest-compact.js" }]
-      },
-      {
-        "matcher": "Write",
-        "hooks": [{ "type": "command", "command": "node ~/.claude/skills/strategic-compact/suggest-compact.js" }]
-      }
-    ]
-  }
-}
-```
+- Objective, accepted requirements, constraints, and user preferences.
+- Decisions and authorization already given, plus unanswered consequential questions.
+- Working paths, branch/revision, modified files, and uncommitted work.
+- Checks run, their results, and unavailable validation.
+- Failed approaches with their decisive evidence when relevant.
+- The next concrete action and any dependencies or blockers.
 
-## When to compact
+Avoid copying whole logs, secrets, or obsolete plans. Verify the note is readable and current.
+Use a memory service only if available and suitable for this information; files suffice.
 
-| Phase transition | Compact? | Why |
-|-----------------|----------|-----|
-| Research → Planning | Yes | Research context is bulky; the plan is the distilled output |
-| Planning → Implementation | Yes | Plan lives in TodoWrite or a file; free context for code |
-| Implementation → Testing | Maybe | Keep if tests reference recent code; compact if switching focus |
-| Debugging → Next feature | Yes | Debug traces pollute context for unrelated work |
-| After a failed approach | Yes | Clear the dead-end reasoning before trying something new |
-| Mid-implementation | No | Losing variable names, file paths, and partial state is costly |
+## Choose the boundary
 
-## What survives
+Research-to-design or design-to-implementation transitions are often useful opportunities. During
+debugging or partial edits, preserve the active hypothesis and reproduction first. Do not compact
+merely to erase a failed approach; keep the evidence that prevents repeating it.
 
-| Persists | Lost |
-|----------|------|
-| CLAUDE.md instructions | Intermediate reasoning and analysis |
-| TodoWrite task list | File contents you previously read |
-| MemPalace drawers (`mcp__mempalace__*`) | Multi-step conversation context |
-| Git state (commits, branches) | Tool call history and counts |
-| Files on disk | Nuanced user preferences stated verbally |
+Compaction commands, automatic summaries, and hook APIs vary by host. Use the host's supported
+capability and explain what to retain. Do not assume a specific slash command, task-list service,
+or MemPalace tool is available, or claim that spoken user preferences are necessarily lost.
 
-## Practices
-
-1. **The hook tells you *when*; you decide *if*.**
-2. **Write before compacting** — save key context to a file or a MemPalace drawer
-   (`mcp__mempalace__mempalace_add_drawer`) so it stays retrievable instead of living only in
-   context. Recover it with `mcp__mempalace__mempalace_search` (keywords, not a sentence).
-3. **Compact with a summary** — `/compact Focus on implementing auth middleware next`
+After compaction, read the handoff and current source state. Continue the existing task and respect
+its accepted decisions; do not restart the interview or treat compaction as new authorization.

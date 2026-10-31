@@ -1,57 +1,60 @@
-## DataLoader Setup
+# Request-Scoped DataLoader: Apollo Server 4/5
 
-One DataLoader instance per request — never singleton.
+This self-contained example uses `@apollo/server`, `graphql`, and `dataloader`. Check installed
+versions and runtime requirements first. The standalone integration receives the context factory;
+`new ApolloServer({ context: ... })` is not the Apollo Server 4/5 API. Production code must replace
+the public sample dataset with appropriately authorized data access.
 
 ```typescript
+import { ApolloServer } from "@apollo/server";
+import { startStandaloneServer } from "@apollo/server/standalone";
 import DataLoader from "dataloader";
 
-function createLoaders() {
-  return {
-    userById: new DataLoader<string, User>(async (ids) => {
-      const users = await db.users.findMany({
-        where: { id: { in: ids as string[] } },
-      });
-      const userMap = new Map(users.map((u) => [u.id, u]));
-      return ids.map((id) => userMap.get(id) ?? new Error(`User ${id} not found`));
-    }),
+type User = { id: string; name: string };
+const users: User[] = [{ id: "1", name: "Ada" }, { id: "2", name: "Grace" }];
 
-    postsByUserId: new DataLoader<string, Post[]>(async (userIds) => {
-      const posts = await db.posts.findMany({
-        where: { authorId: { in: userIds as string[] } },
-      });
-      const grouped = new Map<string, Post[]>();
-      for (const post of posts) {
-        const list = grouped.get(post.authorId) ?? [];
-        list.push(post);
-        grouped.set(post.authorId, list);
-      }
-      return userIds.map((id) => grouped.get(id) ?? []);
+type Context = {
+  userById: DataLoader<string, User | null>;
+};
+
+function createLoaders(): Context {
+  return {
+    userById: new DataLoader<string, User | null>(async (ids) => {
+      // Replace with one authorized, batched repository query for these IDs.
+      const rows = users.filter((user) => ids.includes(user.id));
+      const byId = new Map(rows.map((user) => [user.id, user]));
+      return ids.map((id) => byId.get(id) ?? null);
     }),
   };
 }
 
-// Attach to context
-const server = new ApolloServer({
-  context: ({ req }) => ({
-    loaders: createLoaders(),
-    user: getAuthUser(req),
-  }),
+const server = new ApolloServer<Context>({
+  typeDefs: `
+    type User { id: ID!, name: String! }
+    type Query { user(id: ID!): User }
+  `,
+  resolvers: {
+    Query: {
+      user: (_parent: unknown, args: { id: string }, context: Context) =>
+        context.userById.load(args.id),
+    },
+  },
+});
+
+await startStandaloneServer(server, {
+  listen: { port: 4000 },
+  context: async () => createLoaders(),
 });
 ```
 
-## Resolver Usage
+Each request gets new loaders. Authenticate and attach identity at the integration boundary;
+authorize protected records in the actual data/service path. Do not share loader caches across
+tenants or identities. For long-lived subscriptions, bound caches and revalidate access according
+to the subscription lifecycle rather than treating connection setup as permanent authorization.
 
-```typescript
-const resolvers = {
-  Post: {
-    author: (post, _, { loaders }) => loaders.userById.load(post.authorId),
-  },
-};
-```
+Return one result per key in input order; choose null or Error based on the schema/error contract.
+`.loadMany()` resolves an array that may contain Error values; inspect those outcomes. Clear or
+prime affected keys after mutations. If different selections/filters change results, include that
+semantic scope in keys or use separate loaders.
 
-## Rules
-
-- Create a new DataLoader instance **per request**, not per server start
-- Key ordering must match — return results in same order as input keys
-- Return `null` or an `Error` instance for missing keys, not `undefined`
-- Use `.loadMany()` for optional batching, `.load()` for single items
+Source: https://www.apollographql.com/docs/apollo-server/data/context

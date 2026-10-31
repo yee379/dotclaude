@@ -1,8 +1,8 @@
 # TODO #<N> — <Feature / Task Title>
 
 > **Priority:** 🟡 P2 — Medium
-> **Status:** 🔄 In Progress
-> **Branch:** `feat/<slug>`
+> **Status:** ⬜ Open
+> **Branch:** —
 > **PR:** #<number> (or — if not yet raised)
 > **Created:** YYYY-MM-DD
 > **Shipped:** — (filled when merged)
@@ -201,9 +201,10 @@ implementing; a measured fact decays.
 
 ## Board Review
 
-> *Populated by `/board-review` after the board completes. Do not fill manually.*
+> *Optional: populated by `/board-review` when requested or required. Open tasks may proceed
+> directly to implementation when sufficiently specified and no gate is explicitly required.*
 
-**Verdict:** CLEAR TO BUILD | CLEAR WITH WARNINGS | BLOCKED | UNSTABLE
+**Verdict:** Not requested | CLEAR TO BUILD | CLEAR WITH WARNINGS | BLOCKED | UNSTABLE
 **Date:** YYYY-MM-DD
 **Rounds:** N
 

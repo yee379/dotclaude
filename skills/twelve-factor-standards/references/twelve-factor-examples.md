@@ -1,7 +1,9 @@
 # 12-Factor Code Examples
 
 Implementation examples for the factors in `SKILL.md`, in factor order. Load only the factor
-you are auditing. For deeper language- or platform-specific patterns see `/python-patterns`,
+you are auditing. Examples are illustrative, not universal deployment requirements.
+Supply application imports/resources and check installed APIs before copying fragments.
+For deeper language- or platform-specific patterns see `/python-patterns`,
 `/k8s-deploy`, and `/security-review`.
 
 ---
@@ -126,6 +128,7 @@ def login(user_id: str):
 # GOOD — self-contained, port from config
 import uvicorn
 from fastapi import FastAPI
+import os
 
 app = FastAPI()
 
@@ -157,25 +160,25 @@ from fastapi import FastAPI
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # startup
     await db.connect()
-    yield
-    # shutdown — called on SIGTERM
-    await db.disconnect()
+    try:
+        yield
+    finally:
+        await db.disconnect()
 
 app = FastAPI(lifespan=lifespan)
 ```
 
 ```yaml
-# K8s — tuned for zero-drop shutdown
+# K8s — illustrative; tune draining and routing against the actual workload
 spec:
-  terminationGracePeriodSeconds: 60    # must be > longest expected request
+  terminationGracePeriodSeconds: 60    # budget for preStop plus app shutdown/drain
   containers:
     - name: api
       lifecycle:
         preStop:
           exec:
-            command: ["sleep", "5"]    # wait for load balancer to stop routing
+            command: ["sleep", "5"]    # optional routing delay; verify rather than assume
       readinessProbe:
         httpGet:
           path: /readyz

@@ -1,12 +1,12 @@
 # Client-Side and Browser Security
 
-Loaded at §4.11. **Trigger:** the change touches HTML or a server-side template, any
+**Trigger:** the change touches HTML or a server-side template, any
 JS/TS/React/Vue component, a value stored in the browser, a cookie, CORS or CSP configuration, a
 file upload that is later served, or any endpoint a browser calls with credentials.
 
-**An XSS in an authenticated application is account takeover.** The attacker executes as the
-user, inside the session, so every control verified in §4.3 is satisfied — the requests genuinely
-are the user's — and no server-side check detects it.
+**Authenticated XSS can execute actions with the victim's session authority.** Trace the actual
+origin, browser restrictions, reauthentication controls, and reachable sensitive actions before
+claiming full account takeover. HttpOnly cookies alone do not prevent session-authorized actions.
 
 ---
 
@@ -101,7 +101,7 @@ Also:
 - [ ] `postMessage` — sender uses an exact `targetOrigin` (never `*` with data); receiver checks
       `event.origin` against an allow-list before touching `event.data`
 - [ ] `target="_blank"` carries `rel="noopener"`
-- [ ] Third-party embeds sandboxed; third-party scripts carry an SRI hash (§4.7)
+- [ ] Third-party embeds sandboxed; third-party scripts carry an SRI hash (the supply-chain review)
 - [ ] Origin allow-lists are exact — not `startsWith`/`endsWith`, which
       `evil-example.com` and `example.com.evil.com` defeat
 
@@ -113,7 +113,7 @@ Also:
 - [ ] Grep the **built bundle** for API keys, internal hostnames, unreleased endpoint paths,
       staff-only flags
 - [ ] Source maps not published to production, or access-controlled
-- [ ] Data the API returns but the UI hides is disclosed (§4.8)
+- [ ] Data the API returns but the UI hides is disclosed (the data-protection review)
 
 ## 8. Content on the origin from a less-trusted source
 

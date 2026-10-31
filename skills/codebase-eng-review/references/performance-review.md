@@ -1,6 +1,6 @@
 # Performance Review Catalogue
 
-Loaded at §4 of `/codebase-eng-review`. Work every area; flag issues **and** proactively
+Load for affected performance concerns in `/codebase-eng-review`. Inspect relevant areas and
 suggest concrete optimisations with an effort estimate, even when they are not blockers.
 
 For each area below, flag issues **and proactively suggest concrete optimisations** — not just problems. If you spot a clear win (even if it's not a blocker), surface it as a recommendation with an effort estimate.

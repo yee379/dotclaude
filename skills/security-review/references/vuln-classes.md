@@ -1,12 +1,12 @@
 # Vulnerability Classes the Main Checklist Does Not Cover
 
-Load at Step 3, after the hunt patterns. The verification sections in `SKILL.md` §4 cover the
-classes that show up in code as a *bad pattern*. These classes show up as a *missing* pattern, an
+Load alongside the hunt guidance for applicable interaction and missing-control risks.
+Some flaws appear as a *missing* pattern, an
 interaction, or a logic error — grep alone will not surface them, so each one below is a
 question you must actively answer for this change.
 
 For each class: if the change touches the trigger, answer the questions and record the answer.
-"Not considered" is itself a finding.
+An unreviewed applicable class is a coverage gap, not proof of an exploitable defect.
 
 ---
 

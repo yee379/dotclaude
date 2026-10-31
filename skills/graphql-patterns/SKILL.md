@@ -1,139 +1,68 @@
 ---
 name: graphql-patterns
-description: GraphQL schema design, resolver patterns, N+1 query prevention with DataLoader, pagination, mutations, subscriptions, schema federation, error handling, and performance for production APIs.
+description: GraphQL schema and resolver guidance for contracts, authorization, request-scoped batching, bounded operations, and verification with versioned integration examples.
 license: MIT
-compatibility: opencode
 ---
 
-# GraphQL Design
+# GraphQL Patterns
 
-Patterns for production-quality GraphQL APIs — schema first, resolver discipline, N+1
-elimination, and federation. Use when designing or extending a schema, writing resolvers, fixing
-N+1 problems, implementing cursor pagination, designing mutation error handling, planning
-federation, or reviewing API performance.
+Design stable client-facing contracts and predictable resolver behavior. Follow the repository's
+schema/error conventions and installed server/client versions. Load only the references relevant
+to changed behavior; federation and subscriptions are not requirements for every API.
 
-## Schema design
+## Schema and operations
 
-**Design for the client, not the database.** The schema is a product contract — name fields for
-what they mean to consumers, not what the DB calls them.
+Name fields for domain meaning rather than database columns. Use nullability to express real
+contracts and consider null propagation on resolver errors. Use custom scalars only with defined
+validation/serialization and client expectations. Read
+[references/schema-design.md](references/schema-design.md) for examples.
 
-```graphql
-# BAD — leaks DB column names        # GOOD — consumer-facing
-type User {                          type User {
-  usr_id: ID!                          id: ID!
-  created_ts: String                   createdAt: DateTime!
-  is_act: Boolean                      isActive: Boolean!
-}                                    }
-```
+Bound expensive or potentially large collections with pagination and maximum page sizes. Small
+intrinsically bounded lists may not need cursor pagination. Keep ordering and cursor semantics
+stable; do not promise a totalCount if its cost cannot meet the requirements.
 
-**Non-null carefully.** Use `!` only where the field can never be null for a valid object. Making
-everything non-null forces clients to treat unexpected nulls as hard errors. Mind the difference
-between `[Item!]`, `[Item]!`, and `[Item!]!`.
+Use input objects and mutation result/error shapes when they fit existing contracts. Payload
+validation errors and standard GraphQL errors are both valid designs; preserve compatibility and
+separate expected domain failures from unexpected server errors. Read
+[references/mutations.md](references/mutations.md) and
+[references/error-handling.md](references/error-handling.md) as applicable.
 
-**Custom scalars for semantic types; enums for finite sets.** Definitions, enum examples, and
-non-null usage patterns: `references/schema-design.md`.
+## Resolvers and request context
 
-## Query design
+Enforce effective authorization for protected access paths, including alternate parents, bulk
+operations, exports, and subscriptions. Centralized service/policy checks may satisfy this without
+duplicating checks in every scalar resolver. Read
+[references/resolvers.md](references/resolvers.md) when changing resolution/authorization.
 
-```graphql
-type Query {
-  # Fetch by ID — returns null if not found (not an error)
-  user(id: ID!): User
+Prevent N+1 with batching or suitable queries. DataLoader caches should be request-scoped and
+must not cross identities/tenants. Maintain key/result ordering and clear or prime relevant cache
+entries after mutations. Read [references/dataloader.md](references/dataloader.md) for a versioned
+Apollo example; context setup belongs to the installed server integration.
 
-  # List with filtering + pagination
-  users(filter: UserFilter, sort: UserSort, first: Int, after: String): UserConnection!
+For subscriptions/federation, read
+[references/subscriptions.md](references/subscriptions.md). Scope subscription identity, resource
+access, revalidation, and lifecycle; namespacing a topic alone does not authorize access.
 
-  # Viewer pattern — current authenticated user
-  viewer: User
-}
+## Resource and security controls
 
-input UserFilter {
-  isActive: Boolean
-  role: UserRole
-  createdAfter: DateTime
-  search: String
-}
+Select controls for the deployment's trust/exposure model:
 
-input UserSort {
-  field: UserSortField!
-  direction: SortDirection!
-}
+- Bound operation cost, depth, aliases/batches, response size, page size, and execution time where
+  they could amplify work. Rate limiting only HTTP requests may miss many operations in one request.
+- Authenticate/authorize sensitive actions and bound caller-triggered paid work.
+- Consider persisted operations/allowlists for controlled clients; evaluate public tooling needs
+  before disabling introspection. Introspection is not an authorization boundary.
+- Mask internal errors while preserving useful server diagnostics without secrets.
+- Cache only with identity/tenant-aware keys and explicit freshness semantics; avoid caching
+  personalized results across users.
 
-enum UserSortField { CREATED_AT  NAME  EMAIL }
-```
+Use `security-review` when an adversarial audit is requested or needed. Check middleware/package
+compatibility before copying depth/complexity examples. Do not prescribe arbitrary limits without
+relating them to operation shape and server capacity.
 
-Cursor-based pagination follows the Relay spec:
+## Verify
 
-```graphql
-type UserConnection {
-  edges: [UserEdge!]!
-  pageInfo: PageInfo!
-  totalCount: Int!
-}
-
-type UserEdge {
-  node: User!
-  cursor: String!
-}
-
-type PageInfo {
-  hasNextPage: Boolean!
-  hasPreviousPage: Boolean!
-  startCursor: String
-  endCursor: String
-}
-```
-
-Clients page with `users(first: 20, after: "cursor123")`, reading `pageInfo.endCursor` for the
-next call.
-
-## Mutations
-
-Naming is verb + noun (`createUser`, `publishPost`). Always wrap arguments in an input type.
-Return the mutated object plus an `errors` array in the payload — **never throw for validation
-failures**. Input type, payload type, and client usage: `references/mutations.md`.
-
-## N+1 prevention
-
-The single biggest performance issue in GraphQL. Batch per-request with **one DataLoader instance
-per request** — never a singleton. Setup, resolver usage, and batching rules:
-`references/dataloader.md`.
-
-## Other references
-
-| Topic | File |
-|---|---|
-| Resolver map and centralised authorisation | `references/resolvers.md` |
-| Error category patterns and global error formatter | `references/error-handling.md` |
-| Subscription resolvers (graphql-ws) and Apollo Federation v2 | `references/subscriptions.md` |
-
-## Performance and safety checklist
-
-- [ ] DataLoaders created per-request for all N+1-prone fields
-- [ ] Query depth limiting configured
-- [ ] Query complexity limiting configured
-- [ ] **Rate limits count operations, not HTTP requests** — aliasing and batching let one request
-      carry N operations, which walks straight through a request-count limiter (e.g. 1000 login
-      attempts in one POST). See `/security-review` `references/vuln-classes.md` class 13
-- [ ] Persisted queries or operation allowlisting for public APIs
-- [ ] Pagination required on every list field — no unbounded lists
-- [ ] Introspection disabled in production
-- [ ] Auth checks **in every resolver**, not just at the gateway — a field denied via one parent
-      is often reachable via another
-- [ ] Subscription topics namespaced per resource ID
-- [ ] Error details masked for internal errors
-- [ ] Response caching (Apollo Cache-Control hints) on read-heavy queries
-
-```typescript
-// Depth + complexity limits (Apollo Server)
-import depthLimit from "graphql-depth-limit";
-import { createComplexityLimitRule } from "graphql-validation-complexity";
-
-const server = new ApolloServer({
-  validationRules: [
-    depthLimit(7),
-    createComplexityLimitRule(1000),
-  ],
-  introspection: process.env.NODE_ENV !== "production",
-});
-```
+Test changed schema contracts, relevant authorization denials, batching/order, pagination edges,
+mutation errors, and cancellation/subscription behavior when affected. Run schema/type/build checks
+for the installed versions. Clearly label illustrative fragments; complete examples should compile
+or run in their declared fixture. Report review scope, executed checks, and remaining gaps.

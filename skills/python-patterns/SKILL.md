@@ -1,292 +1,79 @@
 ---
 name: python-patterns
-description: Pythonic idioms, type hints, async patterns, project structure, testing with pytest, dependency management with uv/pyproject.toml, and best practices for building robust backend Python applications.
+description: Python guidance for types, errors, resource lifetimes, async behavior, configuration, and pytest. Includes adaptable FastAPI and SQLAlchemy templates.
 license: MIT
-compatibility: opencode
 ---
 
 # Python Patterns
 
-Idiomatic Python for backend services — type safety, async, clean project layout, and testing
-discipline. Use when writing or reviewing Python, setting up a new service, adding type hints or
-async patterns, structuring packages and configuration, or writing pytest tests.
+Use idiomatic Python for the repository's supported versions and existing framework. Keep pure
+domain logic separate from I/O where that clarifies behavior; do not impose a layered service
+architecture or new framework on a small project.
 
-## Core Idioms
+## Types and data
 
-### Type hints everywhere
+Use annotations for useful contracts and narrow optional/union values. Prefer built-in collection
+types and `collections.abc` for the supported Python version. Types do not validate untrusted
+input. Dataclasses suit internal records; use the project's validation models at API/config
+boundaries. Mutable defaults need the framework's correct factory/copy behavior.
 
-```python
-# Python 3.10+ — use built-in generics, | for Union
-from collections.abc import Sequence, Iterator
-from pathlib import Path
+Docstrings explain units, constraints, side effects, ordering, and raised errors that the signature
+cannot express. Avoid repeating parameter names and types as prose.
 
-def get_active_users(users: list[User]) -> list[User]:
-    return [u for u in users if u.is_active]
+## Errors and resources
 
-def find_user(user_id: str) -> User | None:
-    return db.users.get(user_id)
+Distinguish absent records, rejected domain operations, and unavailable infrastructure. Check the
+actual missing-record result before raising NotFound; do not convert every DatabaseError to a 404.
+Chain exceptions with `raise ... from ...` when translating with useful context. Preserve
+cancellation and meaningful operational failures.
 
-def process_file(path: Path) -> Iterator[str]:
-    with path.open() as f:
-        yield from (line.strip() for line in f)
+Use context managers for files, transactions, sessions, and clients. Protect cleanup with
+`finally`, including partial startup failure. For multiple dependent resources, use nested
+contexts or `AsyncExitStack` so earlier acquisitions are released if a later acquisition fails.
+Do not assume code after an async-contextmanager yield always runs on an exception.
+
+## Async and background work
+
+Avoid blocking I/O in async handlers. Run independent operations concurrently when their resource
+ownership permits it; a shared mutable database session may prohibit concurrent use. Bound
+concurrency and memory for large batches. Decide whether sibling tasks should continue after
+failure; use structured task lifetime/cancellation where supported and appropriate.
+
+In-process background tasks suit disposable best-effort work. Durable business operations need a
+recovery-capable queue or job mechanism with idempotency and delivery semantics; adopting a queue
+library alone does not guarantee exactly-once processing.
+
+## Frameworks, structure, and configuration
+
+Keep the existing stack. For a new service, choose validation, dependency injection, lifecycle,
+and auth boundaries explicitly. FastAPI/Pydantic are examples, not universal requirements.
+Configuration should validate at a clear startup boundary and support test overrides; avoid
+unnecessary import-time network access or global side effects.
+
+Load [references/project-structure.md](references/project-structure.md) only when organizing a
+service; adapt its layers to actual complexity. Load
+[references/pyproject-template.toml](references/pyproject-template.toml) for a starting configuration,
+then match Python versions, dependencies, and checks to the repository.
+
+## Testing and tooling
+
+Use `tdd-standards` for test selection and repository coverage thresholds. Load
+[references/conftest-template.py](references/conftest-template.py) for an async FastAPI/SQLAlchemy
+fixture example; supply the explicitly marked application imports. Start app lifespan when its
+startup state matters, restore dependency overrides in `finally`, and release database resources.
+Use the production database engine for semantics that SQLite cannot faithfully represent.
+
+With uv, `[dependency-groups].dev` pairs with `uv add --dev` and is installed by default by
+`uv sync`; optional published extras use a different mechanism (`uv sync --extra <name>`).
+Preserve the project's existing package manager. Run tools in its environment, for example:
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src/
+uv run pytest
 ```
 
-### Dataclasses and Pydantic models
-
-```python
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-
-# Internal data containers — use dataclasses
-@dataclass
-class UserEvent:
-    user_id: str
-    event_type: str
-    occurred_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    metadata: dict[str, str] = field(default_factory=dict)
-
-# API input/output — use Pydantic
-from pydantic import BaseModel, EmailStr, Field
-
-class CreateUserRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    email: EmailStr
-    role: UserRole = UserRole.MEMBER
-
-class UserResponse(BaseModel):
-    id: str
-    name: str
-    email: str
-    role: UserRole
-    created_at: datetime
-
-    model_config = {"from_attributes": True}  # ORM mode
-```
-
-### Exception hierarchy
-
-```python
-class AppError(Exception):
-    """Base for all application errors."""
-
-class NotFoundError(AppError):
-    def __init__(self, resource: str, id: str) -> None:
-        super().__init__(f"{resource} not found: {id}")
-        self.resource = resource
-        self.id = id
-
-class ValidationError(AppError):
-    def __init__(self, field: str, message: str) -> None:
-        super().__init__(f"{field}: {message}")
-        self.field = field
-
-class UnauthorizedError(AppError):
-    pass
-
-# Usage — chain exceptions to preserve traceback
-def get_user(user_id: str) -> User:
-    try:
-        return db.users.get(user_id)
-    except DatabaseError as e:
-        raise NotFoundError("User", user_id) from e
-```
-
-### Context managers for resource cleanup
-
-```python
-from contextlib import asynccontextmanager, contextmanager
-
-@contextmanager
-def db_transaction(conn):
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-
-@asynccontextmanager
-async def managed_client(url: str):
-    client = await create_client(url)
-    try:
-        yield client
-    finally:
-        await client.close()
-```
-
-### Docstrings
-
-Type hints carry the types, so a docstring states only what they cannot: units, side effects,
-raised exceptions, ordering. Write one summary line. Add `Args:` or `Returns:` only when a value
-needs a unit or a constraint. Skip the docstring when the name and signature say everything.
-
-```python
-# BAD: repeats the signature
-def retry_delay(attempt: int) -> float:
-    """Return the retry delay.
-
-    Args:
-        attempt: The attempt.
-
-    Returns:
-        The delay.
-    """
-
-# GOOD: says what the signature cannot
-def retry_delay(attempt: int) -> float:
-    """Seconds to wait before `attempt` (1-based), with full jitter, capped at 30."""
-```
-
----
-
-## Async Patterns
-
-### FastAPI service structure
-
-```python
-from fastapi import FastAPI, Depends, HTTPException, status
-from contextlib import asynccontextmanager
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Startup
-    await db.connect()
-    await cache.connect()
-    yield
-    # Shutdown
-    await db.disconnect()
-    await cache.disconnect()
-
-app = FastAPI(lifespan=lifespan)
-
-# Dependency injection
-async def get_current_user(token: str = Depends(oauth2_scheme)) -> User:
-    user = await auth_service.verify_token(token)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
-    return user
-
-@app.post("/users", response_model=UserResponse, status_code=201)
-async def create_user(
-    body: CreateUserRequest,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-) -> UserResponse:
-    if current_user.role != Role.ADMIN:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN)
-    user = await user_service.create(db, body)
-    return UserResponse.model_validate(user)
-```
-
-### Concurrent async operations
-
-```python
-import asyncio
-
-# Run independent coroutines concurrently
-async def enrich_order(order_id: str) -> EnrichedOrder:
-    order, user, items = await asyncio.gather(
-        order_repo.get(order_id),
-        user_repo.get_by_order(order_id),
-        item_repo.list_by_order(order_id),
-    )
-    return EnrichedOrder(order=order, user=user, items=items)
-
-# Bounded concurrency — avoid overwhelming downstream services
-async def process_batch(ids: list[str], concurrency: int = 10) -> list[Result]:
-    semaphore = asyncio.Semaphore(concurrency)
-
-    async def process_one(id: str) -> Result:
-        async with semaphore:
-            return await process(id)
-
-    return await asyncio.gather(*(process_one(id) for id in ids))
-```
-
-### Background tasks
-
-```python
-# FastAPI BackgroundTasks (lightweight, in-process)
-from fastapi import BackgroundTasks
-
-@app.post("/orders")
-async def create_order(body: CreateOrderRequest, bg: BackgroundTasks) -> OrderResponse:
-    order = await order_service.create(body)
-    bg.add_task(send_confirmation_email, order.id)
-    bg.add_task(notify_warehouse, order.id)
-    return OrderResponse.model_validate(order)
-
-# Celery / ARQ for durable background jobs (prefer for prod)
-from arq import create_pool
-
-async def send_email_task(ctx, order_id: str) -> None:
-    await email_service.send_confirmation(order_id)
-```
-
----
-
-## Project Structure
-
-Load `references/project-structure.md` for the standard directory layout. Key convention: `src/myservice/` split into `api/`, `domain/`, `services/`, `repositories/`, `infra/`.
-
-### Configuration with pydantic-settings
-
-```python
-# config.py
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import PostgresDsn, RedisDsn
-
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
-
-    database_url: PostgresDsn
-    redis_url: RedisDsn
-    secret_key: str
-    environment: str = "development"
-    log_level: str = "INFO"
-    allowed_origins: list[str] = []
-
-    @property
-    def is_production(self) -> bool:
-        return self.environment == "production"
-
-# Singleton — validated at import time, fails fast
-settings = Settings()
-```
-
----
-
-## Testing with pytest
-
-Load `references/conftest-template.py` for the standard `conftest.py` with async fixtures (db_session, client, user_factory) using httpx + ASGITransport + in-memory SQLite.
-
----
-
-## Tooling
-
-### pyproject.toml
-
-See `references/pyproject-template.toml` for a complete project configuration baseline.
-
-### Essential commands
-
-```bash
-# Package management (uv is fastest)
-uv sync                    # install all deps
-uv add fastapi             # add dependency
-uv add --dev pytest        # add dev dependency
-
-# Code quality
-ruff check . --fix         # lint + auto-fix
-ruff format .              # format
-mypy src/                  # type check
-
-# Testing
-pytest                     # run all tests
-pytest tests/unit/         # unit only
-pytest -k "test_create"    # filter by name
-pytest --cov=src --cov-report=html
-
-# Run service
-uvicorn myservice.main:app --reload --port 8000
-```
+Use read-only checks for review; automatic fixes change files and belong to an editing task.
+Run applicable tests/checks and report their limits. Template code must be adapted and validated;
+do not claim it runs before the application imports and dependency versions are supplied.
