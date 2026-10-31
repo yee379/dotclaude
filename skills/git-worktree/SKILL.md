@@ -1,68 +1,101 @@
 ---
 name: git-worktree
-description: Isolate independent implementation streams in Git worktrees while preserving existing work and the intended base branch. Use for substantial changes, parallel writers, or requested worktree cleanup.
-metadata:
-  origin: local
+description: Isolate every work stream in its own git worktree branched off main — create the worktree, commit as work completes, merge back, then remove the worktree and delete the branch. Use when starting any implementation task, running parallel agents, or cleaning up stale worktrees and branches.
+origin: local
 ---
 
 # Git Worktree Workflow
 
-Isolate independent implementation streams without disturbing existing work. Use a worktree for
-parallel writers, substantial changes, or a dirty checkout that must remain available. A small
-edit may stay in the current checkout when that fits the user's workflow. A worktree is not a
-requirement to change the user's chosen base branch or to merge automatically.
+One worktree per work stream, each on its own new branch off `main`. Never mix unrelated tasks,
+parallel agents, or independent features in one working tree. See `agentic-standards` § Work
+Isolation & Commit Discipline for the commit cadence and message format this workflow assumes.
 
-## Inspect and choose a base
+A branch cannot be checked out in two worktrees at once. That constraint is the point: it stops
+parallel agents colliding on the same branch.
 
-Read `git status --short`, the current branch, existing worktrees, and repository instructions.
-Preserve unrelated changes. Choose the user-requested base first; when extending an existing
-feature, its current branch may be the correct base. Otherwise resolve the repository's default
-branch, for example from `refs/remotes/origin/HEAD`. Do not assume `main` or that a remote exists.
-Fetch only when remote freshness is needed and network access is authorized. Record the chosen
-base and revision. A worktree made from HEAD includes commits, not uncommitted changes.
+## When to use
 
-## Create isolation
+- Starting any implementation task — feature, bug fix, refactor.
+- Running parallel agents on independent work.
+- Cleaning up worktrees and branches left behind by earlier sessions.
 
-Use the host's worktree capability if available and its constraints fit the task. Otherwise use
-portable git with a unique branch/path, outside an existing worktree where appropriate:
+## When not to use
 
-```sh
-git worktree add -b <task-branch> <worktree-path> <base-ref>
+- Single-file documentation or config edits the user is watching live.
+- The repository is not a git repository, and no `WorktreeCreate`/`WorktreeRemove` hooks exist.
+- The user asked only to switch branches. Use `git switch`.
+
+## Two ways in
+
+**Harness tool, for the current session.** `EnterWorktree` creates a worktree under
+`.claude/worktrees/` on a new branch and moves the session into it. The base ref comes from the
+`worktree.baseRef` setting: `fresh` (the default) branches from `origin/<default-branch>`, `head`
+branches from local `HEAD`. Prefer the default — branching off `origin/main` avoids inheriting
+whatever is uncommitted or unpushed locally.
+
+`EnterWorktree` is gated: it fires only when the user asks for a worktree or when `CLAUDE.md` or a
+memory instructs it. This skill alone does not authorize it. Check `CLAUDE.md`
+for a standing instruction; if there is none, ask the user before calling it.
+
+**Plain git, for parallel agents and anything outside the session.**
+
+```
+git fetch origin
+git worktree add -b <branch> .claude/worktrees/<name> origin/main
 ```
 
-Pass the worktree path to any authorized writer. Separate independent writers into different
-worktrees; reviewers that return findings need only read access. Use the command tool's working
-directory or `git -C <path>` rather than relying on a persistent shell directory change.
+Pass the path to a subagent, or use the `Agent` tool's `isolation: "worktree"` to have the harness
+provision one per agent.
 
-## Work and verify
+## Working in it
 
-Inspect the worktree before editing. Change only task files, run relevant checks, and review the
-diff. Commit coherent units when requested or consistent with repository policy. Report whether
-changes are committed; do not define successful implementation solely by commit existence.
-Keep completed work recoverable even if integration is deferred.
+Commit each completed unit as it lands. Uncommitted work does not count as done, and a worktree
+holding only uncommitted changes cannot be cleaned up without discarding them.
 
-## Integrate when in scope
+Never `cd` between worktrees mid-session when `CLAUDE.md` forbids changing directory. Use
+`EnterWorktree` with `path`, or `git -C <path>` for one-off commands.
 
-Follow the project's PR/merge process. A request to implement does not automatically authorize
-merging, pushing, deploying, or deleting a branch. When local integration is needed to install the
-requested result and authorized, inspect the destination checkout first and preserve its changes.
+## Merging back
 
-```sh
-git -C <destination> merge --ff-only <task-branch>
+Merge from the primary checkout, not from inside the worktree — a branch checked out in a worktree
+cannot be merged into a checkout of the same branch elsewhere.
+
+```
+git -C <primary> fetch origin
+git -C <primary> switch main
+git -C <primary> merge --ff-only <branch>
 ```
 
-If histories diverge, inspect the difference. Rebase only this task's unpublished commits when
-appropriate; otherwise preserve history and report the conflict. Never reset another checkout or
-force-push to make integration succeed. Re-run affected checks after resolving conflicts.
+`--ff-only` fails loudly when the branch has diverged, which is the signal to rebase it on
+`origin/main` first rather than to record a merge commit nobody asked for. Use `--no-ff` only when
+the history of the unit is worth preserving as a group.
 
 ## Cleanup
 
-Remove a worktree only when cleanup is requested or included in the authorized workflow and its
-work is preserved. Inspect dirty/untracked files and confirm integration into the intended base.
-Use `git worktree remove <path>` without force; use `git branch -d <branch>` only after checking
-that its work is preserved. Refusal is a reason to inspect, not to add force. Squash merges may
-need explicit content verification because ancestry alone will not establish preservation.
+Order matters. `ExitWorktree` with `action: "remove"` deletes the branch along with the directory,
+so merge first or the work is gone.
 
-Keep unfinished worktrees and report their paths. Report unrelated stale worktrees without
-removing them. Host-specific exit/remove tools may also delete branches; inspect their actual
-behavior before using them. Do not assume Claude-only tool names exist on another host.
+1. Merge the branch, per above.
+2. Remove the worktree: `ExitWorktree` with `action: "remove"`, or
+   `git worktree remove .claude/worktrees/<name>`.
+3. Delete the branch if step 2 did not: `git branch -d <branch>`. `-d` refuses an unmerged branch;
+   that refusal is a check, not an obstacle to force past.
+4. `git worktree prune` to clear records of directories deleted by hand.
+
+`ExitWorktree` only touches a worktree that `EnterWorktree` created in this session. Worktrees made
+with `git worktree add`, or left over from an earlier session, need the `git` commands. It refuses to
+remove a worktree holding uncommitted files or unmerged commits unless `discard_changes: true` —
+report what it listed and confirm with the user before passing that flag.
+
+Use `action: "keep"` when the work is unfinished and the user will return to it.
+
+## Stale state
+
+```
+git worktree list          # what exists, and what each has checked out
+git worktree prune         # drop records whose directories are gone
+git branch --merged main   # branches safe to delete
+```
+
+Report stale worktrees and merged branches to the user. Do not delete either without being asked —
+an unmerged branch in a stale worktree may be the only copy of that work.

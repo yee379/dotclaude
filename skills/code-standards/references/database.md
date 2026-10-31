@@ -2,7 +2,7 @@
 
 > Examples are SQL (PostgreSQL). The principles are language-agnostic. Plan-time review of the
 > same ground is `/codebase-eng-review/references/migration-checklist.md`, and the diff-time check
-> is the data-safety checklist in `/code-review`. Load those for the full checklists. Query shape and result bounds are in
+> is `/code-review` § 3. Load those for the full checklists. Query shape and result bounds are in
 > `performance.md`.
 
 ## Schema

@@ -1,57 +1,140 @@
 ---
 name: agentic-standards
-description: Shared engineering standards for evidence-based agent execution and clear persistent artifacts. Use when coordinating authorized agent work or writing PRs, ADRs, reports, and review findings.
-metadata:
-  origin: ECC
+description: Standards for agentic engineering — eval-first execution, task decomposition, cost-aware model routing, and slop-free writing in agent-authored PRs, ADRs, docs, and review comments. Edits or audits drafts on request.
+origin: ECC
 ---
 
-# Agentic Engineering Standards
+# Agentic Standards
 
-Use when coordinating agent work or writing persistent engineering artifacts. These are shared
-principles; task state belongs to `prd-workflow`, isolation to `git-worktree`, implementation
-scope to `code-standards`, and test selection to `tdd-standards`.
+Use this skill for workflows where AI agents perform most implementation work and humans enforce quality and risk controls.
 
-## Execution
+## Operating Principles
 
-Define the accepted outcome and an observable check before implementation. Capture a baseline
-when it helps distinguish improvement from regression. Break complex work into coherent,
-independently verifiable units with explicit dependencies; time estimates are heuristics.
+1. Define completion criteria before execution.
+2. Decompose work into agent-sized units.
+3. Route model tiers by task complexity.
+4. Measure with evals and regression checks.
 
-Use available models and tools. Inherit the session model by default; change routing only under
-an applicable authorized policy. Do not hardcode another provider's model names. Delegate only
-when authorized and useful, with clear scope, inputs, outputs, and isolated writers. Read-only
-reviewers return findings; a single owner reconciles shared edits.
+## Eval-First Loop
 
-Verify changed behavior and relevant failure paths, compare against the baseline, and report
-remaining gaps. Track cost/time when the task or evaluation needs it; do not add telemetry
-ceremony to every edit. Evidence of success matters more than the number of agents or steps.
+1. Define capability eval and regression eval.
+2. Run baseline and capture failure signatures.
+3. Execute implementation.
+4. Re-run evals and compare deltas.
 
-Preserve unrelated user changes. Commit coherent units according to repository/session policy;
-report whether work is committed. A request to implement does not automatically authorize
-external communication, pushing, merging, publication, or deployment.
+## Task Decomposition
+
+Apply the 15-minute unit rule. Each unit:
+- is independently verifiable
+- has a single dominant risk
+- exposes a clear done condition
+
+## Model Routing
+
+See `/multi-agent-handbook` Section 1 for the full model routing matrix. Summary:
+- haiku: classification, boilerplate transforms, narrow edits, git operations
+- sonnet: implementation and refactors, default model, everything else
+- opus: architecture, root-cause analysis, troubleshoot, multi-file invariants, research, reviews, planning
+- Exception: `board-review`'s platform board runs capacity, ops, eng, and doc reviewers at sonnet.
+  See `board-review/references/platform-board.md`.
+
+## Session Strategy
+
+- Continue session for closely-coupled units.
+- Start fresh session after major phase transitions.
+- Compact after milestone completion, not during active debugging.
+
+## Work Isolation & Commit Discipline
+
+- One worktree per work stream, each on its own new branch. Never mix unrelated tasks, parallel
+  agents, or independent features in the same working tree or branch — `git worktree add -b
+  <branch> <path>` a fresh worktree+branch per unit of work. A branch can't be checked out in two
+  worktrees at once, so this also stops parallel agents from colliding on the same branch.
+- Commit every major procedure as it completes: each eval-first loop, each task-decomposition
+  unit, each phase transition. Uncommitted work does not count as done.
+- Commit messages: ultra terse. One line, imperative, conventional-commit type prefix (`feat:`,
+  `fix:`, `docs:`, `refactor:`, ...), subject only — no body, no restating the diff, no filler.
+  Reserve a body only for an irreversible or high-risk change that needs a rollback note.
+
+## Review Focus for AI-Generated Code
+
+Prioritize:
+- invariants and edge cases
+- error boundaries
+- security and auth assumptions
+- hidden coupling and rollout risk
+
+Do not spend review cycles on style-only disagreements when format and lint already enforce style.
+
+## Cost Discipline
+
+Track per task:
+- model
+- token estimate
+- retries
+- wall-clock time
+- success/failure
+
+Escalate model tier only when lower tier fails with a clear reasoning gap.
 
 ## Writing Standards for Agent-Authored Prose
 
-Persistent artifacts must make sense without the conversation. State the problem, resulting
-behavior, evidence, and relevant limits. Use concrete language and ordinary sentences. Match
-structure and detail to the reader; do not force a fixed number of lines or sections.
+Agents generate most of the prose in a repo: PR and commit descriptions, ADRs, design docs,
+review comments, runbooks, incident write-ups, status summaries. Nobody edits it, so slop
+accumulates where it is hardest to remove later.
 
-- Distinguish observed facts, derived conclusions, assumptions, and proposals.
-- Cite important claims; never invent measurements, results, or sources.
-- Explain consequential trade-offs and failure behavior, not every routine implementation step.
-- Follow repository conventions for commits and PRs; use concise, descriptive subjects.
-- Remove generic praise, repeated summaries, and prose that carries no task-specific information.
+These rules cover everything persisted outside chat: code comments, PR and MR descriptions, docs,
+ADRs, issue and defect bodies, memory entries, and messages to third parties. Other people read
+these without your session context. Write them in full, ordinary English with articles and
+complete sentences. Chat compression, such as the `Terse` output style, does not apply. Commit
+messages are the one exception; they follow § Work Isolation & Commit Discipline.
 
-Load only the applicable reference:
+Write them tight on the first pass. Three `tighten-docs` sections apply at authoring time, not only
+when tightening an existing file: "Tighten the unit, not only the word", "A number is content or it
+is decoration", and "State the finding, not the trail to it". Its fragment and imperative rules do
+not apply. Those suit instruction files; an explanatory document keeps its articles, conjunctions,
+and complete sentences.
 
-- [references/technical-prose.md](references/technical-prose.md): generated PRDs, ADRs, reports,
-  runbooks, findings, and README sections.
-- [references/no-ai-slop.md](references/no-ai-slop.md): editing or auditing prose for clarity.
-- [references/no-ai-slop-eval.md](references/no-ai-slop-eval.md): a focused prose quality check.
+Treat writing like code: it gets an eval. Before shipping prose others will read, run the
+checklist in `references/no-ai-slop-eval.md`. If a check fails, fix it and run again.
 
-## Completion
+The highest-value rules, applied to your own output:
 
-Report the outcome, meaningful validation, and unresolved limitations. State failures or blocked
-actions accurately. Keep recoverable task state across sessions; compaction does not reset the
-user's decisions or the objective. Prefer explicit contracts, stable boundaries, and deterministic
-checks over hidden conventions that future agents would have to rediscover.
+1. Be concrete. "Cut deploy time from 40 minutes to 4" beats "improved efficiency."
+2. Apply the portability test. A sentence that could move unchanged to another project is filler.
+3. Show instead of labelling. Don't call a point important, surprising, or subtle. Demonstrate it.
+4. Name sources. Replace "studies show" and "widely regarded as" with a citation or cut the claim.
+5. End on the last concrete point. No summary recaps, no fake-profound kickers.
+6. Let format follow content. No emoji headings, decorative bold, or headers over two sentences.
+
+Never invent claims, numbers, or citations to satisfy a rule. If a fact is missing, ask.
+
+Load `references/no-ai-slop.md` in full when:
+- editing a draft the user supplies
+- auditing a draft for slop without rewriting it (detect mode)
+- writing a document long enough that the six rules above are not enough
+
+Load `references/technical-prose.md` when generating a document that persists in the repo: an
+ADR, PRD, todo task file, research report, runbook, incident write-up, review findings file, or
+README section. The six rules and `no-ai-slop.md` both assume a human draft with a voice to
+preserve; a document generated from scratch has neither, and needs the tense, evidence-marking,
+and session-leakage rules that file supplies.
+
+## Reference material
+
+| Topic | File |
+|---|---|
+| Editing principles, banned words, slop patterns, edit/detect/self-check workflow | `references/no-ai-slop.md` |
+| Pass/fail checklist to run after any rewrite | `references/no-ai-slop-eval.md` |
+| Generative voice for persisted technical documents: reader model, tense, evidence marking, format choice | `references/technical-prose.md` |
+
+## Architecture for Agent-Friendly Systems
+
+Prefer agent-friendly architectures:
+- explicit boundaries
+- stable contracts
+- typed interfaces
+- deterministic tests
+
+Avoid implicit behavior spread across hidden conventions.
+

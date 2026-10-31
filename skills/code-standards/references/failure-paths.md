@@ -1,7 +1,7 @@
 # Failure paths
 
 > Examples are TypeScript and Python. The principles are language-agnostic. Plan-time review of
-> the same ground is the resilience and observability review in `/codebase-eng-review`, with
+> the same ground is `/codebase-eng-review` § 5 and § 6, with
 > `codebase-eng-review/references/resilience-review.md` and
 > `codebase-eng-review/references/observability-review.md`. Load those for the full checklists.
 
