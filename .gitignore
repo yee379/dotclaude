@@ -43,3 +43,6 @@ skills/synced/
 **/.trash
 policy-limits.json.stamp.json
 policy-limits.json.stamp.json.tmp.*
+policy-limits.json.signature*
+remote-settings.json.*
+state/
