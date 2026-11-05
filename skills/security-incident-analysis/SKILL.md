@@ -97,13 +97,16 @@ environment if the content genuinely needs full decoding.
 
 Two tiers, never one undifferentiated incident report:
 
-- **One central `report.md`.** Primarily a chronological **master timeline** (every confirmed
-  event, one row, with a citation to the findings file that proves it) plus short pointer
-  summaries per topic ("§9r: Vault credential harvest — see `findings-vault-*.md` for raw
-  evidence"). Text-heavy narrative does not live here — it lives in findings files, and
-  `report.md` points to it. Also carries: an attacker-identity/asset cross-reference table
-  (which actor touched which system, from where), an outstanding-items list, and a status
-  section tracking what's done vs. still open.
+- **One central `report.md`.** Opens with an **actors-and-targets roster** — every person,
+  IP, credential, server, service, and pod worth naming, each in one row, so a reader orients
+  in under a minute before touching the timeline (template in `references/report-structure.md`).
+  Then primarily a chronological **master timeline** (every confirmed event, one row, with a
+  citation to the findings file that proves it) plus short pointer summaries per topic
+  ("§9r: Vault credential harvest — see `findings-vault-*.md` for raw evidence"). Text-heavy
+  narrative does not live here — it lives in findings files, and `report.md` points to it.
+  Also carries: an attacker-identity/asset cross-reference table and an identity-correlation
+  table (which actor touched which system, from where, matched across IP/fingerprint/session
+  axes), an outstanding-items list, and a status section tracking what's done vs. still open.
 - **One `findings-<topic>.md` per investigative thread.** Named for the thread, not the date
   or the subagent that wrote it (`findings-credential-theft-mechanism.md`, not
   `findings-session3-output.md`). Contains the raw evidence: exact log lines, exact

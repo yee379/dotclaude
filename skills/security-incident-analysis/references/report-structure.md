@@ -75,6 +75,48 @@ creating a near-duplicate file for every follow-up pass on the same question —
 follow-up substantively corrects an earlier section, mark the correction explicitly in place
 (don't silently delete the old text) so the history of what was believed and why is visible.
 
+## Actors-and-targets roster
+
+A short, flat table at the very top of `report.md`, above the master timeline — the first
+thing a reader sees, answering "who and what is this investigation even about" in under a
+minute, before they read a single timeline row. Distinct from the cross-reference and
+identity-correlation tables below: those map *touches* (who touched what, which axis
+matches); this one is just a roster — every actor and every target worth naming, each in one
+row, no relationships yet.
+
+Split into two short tables, actors and targets, rather than one mixed table — the columns
+genuinely differ and conflating them makes both harder to scan:
+
+```
+### Actors
+| Identity | Type | Role in this incident | Status |
+|---|---|---|---|
+```
+
+`Type` covers whatever the investigation actually has: an external IP, a stolen service
+credential, a human account, a vendor/third party. `Status` is a short tag — confirmed
+hostile, confirmed legitimate, unresolved/ambiguous — kept current as attribution firms up.
+
+```
+### Targets
+| System/asset | Type | Why it matters | Status |
+|---|---|---|---|
+```
+
+`Type` covers server, service, pod/container, data store, credential store, person (a human
+whose account or access was the target, as opposed to the actor list above). `Why it matters`
+is one phrase — the *why*, not the *how* (per "Write evidence, not prose about evidence") —
+e.g. "holds the credential later used for lateral movement," not a re-narration of the attack
+path. `Status` is a short tag: compromised, touched/not compromised, cleared, remediated.
+
+Keep both tables short — a handful to a few dozen rows, not every single IP or pod that ever
+appeared in a log. The bar for inclusion: would a reader new to this investigation need to
+know about this actor/target to understand the shape of the incident? If yes, it's here; if
+it's a supporting detail, it belongs in a findings file instead. Update both tables as
+attribution and scope firm up — an actor moving from "unresolved" to "confirmed hostile" or a
+target moving from "touched" to "compromised" should update the row in place, the same
+discipline as everywhere else in this document.
+
 ## Attacker-identity / asset cross-reference table
 
 A standing table (in `report.md`, typically near the top as a reference section) mapping
