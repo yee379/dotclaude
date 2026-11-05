@@ -89,18 +89,21 @@ genuinely differ and conflating them makes both harder to scan:
 
 ```
 ### Actors
-| Identity | Type | Role in this incident | Status |
-|---|---|---|---|
+| Identity | Type | Role in this incident | Status | Evidence |
+|---|---|---|---|---|
 ```
 
 `Type` covers whatever the investigation actually has: an external IP, a stolen service
 credential, a human account, a vendor/third party. `Status` is a short tag — confirmed
 hostile, confirmed legitimate, unresolved/ambiguous — kept current as attribution firms up.
+`Evidence` is never free text here — it is the same citation(s) (findings file, and the
+master-timeline row/section if one exists) that back the row's claim, so the roster is a
+jumping-off point into the full record, not a second, uncited copy of it.
 
 ```
 ### Targets
-| System/asset | Type | Why it matters | Status |
-|---|---|---|---|
+| System/asset | Type | Why it matters | Status | Evidence |
+|---|---|---|---|---|
 ```
 
 `Type` covers server, service, pod/container, data store, credential store, person (a human
@@ -108,6 +111,18 @@ whose account or access was the target, as opposed to the actor list above). `Wh
 is one phrase — the *why*, not the *how* (per "Write evidence, not prose about evidence") —
 e.g. "holds the credential later used for lateral movement," not a re-narration of the attack
 path. `Status` is a short tag: compromised, touched/not compromised, cleared, remediated.
+`Evidence` follows the same rule as the actors table: a real citation, not prose.
+
+**Do not let this roster duplicate a more detailed table elsewhere in `report.md`.** If the
+investigation already tracks a more granular per-asset table (pod→node placement, IP→asset
+cross-reference), the roster's job is to be the one-row-per-actor/target *summary* of that
+table, pointing to it via the `Evidence` column — not a second table restating the same rows
+at the same granularity. When a more detailed table already exists, merge: keep the detailed
+table as the source of truth, and make the roster's `Evidence` column cite it directly rather
+than letting both tables drift independently as the investigation updates. If the roster and
+a detailed table start disagreeing with each other, that is the same "stale correction" bug
+as anywhere else in this document (see `pitfalls.md`) — fix it the moment it's noticed, don't
+leave two versions of the same fact standing.
 
 Keep both tables short — a handful to a few dozen rows, not every single IP or pod that ever
 appeared in a log. The bar for inclusion: would a reader new to this investigation need to
