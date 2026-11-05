@@ -93,6 +93,24 @@ about whether something belongs here, the test is: "would this matter to someone
 remediation/rotation work?" — if yes, it belongs in this table, not just buried in a
 findings file.
 
+## Identity-correlation table
+
+A standing table, one row per confirmed touchpoint, one column per independent identity axis
+— this is what makes a cross-axis match (same key fingerprint, different source IP; same IP,
+different cert) visible at a glance instead of requiring a re-read of every findings file.
+
+```
+| Time | Source IP | SSH key / cert fingerprint | Session/token ID | Host/system | User-agent / tooling | Findings file |
+|---|---|---|---|---|---|---|
+```
+
+Fill in only the axes that actually apply to a given touchpoint (an API call may have no SSH
+fingerprint; an SSH login may have no token ID) — a blank cell is informative, not an error.
+Before adding a new row, scan every existing row's columns for a match against the new
+touchpoint's values; a match on any single column is the seed of a cross-correlation finding
+and should be called out explicitly in prose (the *why* — what the match means for
+attribution), not just left sitting in the table for the reader to notice.
+
 ## Status / outstanding-items section
 
 Keep one list of items still open and one of items resolved (or merge into one list with an

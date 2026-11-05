@@ -268,6 +268,44 @@ credential; whether a finding's severity warrants notifying a party outside the 
 team. Flag these the moment they come up — don't let them wait at the bottom of an
 outstanding-items list where they can be mistaken for routine follow-up work.
 
+## Cross-correlating access signals
+
+Every confirmed touchpoint carries several independent identity axes at once — source IP,
+SSH key fingerprint, TLS/client-cert fingerprint, session or token identifier, user-agent or
+tooling fingerprint. Treat each axis as a separate search key and re-run the search for every
+one of them across every log source the moment any single axis is confirmed, not just the
+axis that happened to surface it first. A host reached by SSH key fingerprint `X` and a
+separate API call authenticated with cert fingerprint `Y` look unrelated until something
+confirms the same source IP, the same timing cadence, or the same tooling signature links
+them — and that link is often the only way to connect a credential-theft thread to a
+lateral-movement thread that otherwise look like two unrelated incidents.
+
+Keep a running identity-correlation table (an extension of the asset cross-reference table in
+`references/report-structure.md`) with one row per confirmed touchpoint and one column per
+axis — IP, key/cert fingerprint, session/token ID, host, timestamp — so a match on any single
+column is visible immediately rather than requiring re-reading every findings file. When a
+new touchpoint is confirmed, check it against every existing row on every axis before treating
+it as a new, unrelated actor.
+
+**SSH access specifically** needs its own pass, separate from API/web-layer signals: pull the
+actual key fingerprint (not just the source IP) for every login across every host in scope,
+and cross-reference fingerprints against each other before trusting source IP alone — the
+same key reused across hosts is strong evidence of the same actor even when the source IP
+differs (the connection may be relayed, NAT'd, or made from a different pivot point each
+time), while two different keys from the same IP are not automatically the same actor (shared
+infrastructure, a relay's own node IP, or coincidental reuse — see `references/pitfalls.md`).
+Conversely, a login's absence of failed attempts before success is itself a signal (see
+`references/signal-taxonomy.md`, baseline/timing) worth checking alongside the fingerprint,
+since prior knowledge of a credential and possession of a matching key are different claims
+that need separate confirmation.
+
+**Search outward from every confirmed axis value, not just the one under current
+investigation**: once an IP, fingerprint, or session ID is confirmed attacker-controlled,
+immediately sweep every other log source for that exact value, not just the one log source
+where it was found — a cert fingerprint confirmed in an API audit log should also be checked
+against SSH logs, ingress logs, and any other authentication surface in scope, because an
+actor who has one stolen credential frequently has or acquires others.
+
 ## Write evidence, not prose about evidence
 
 A forensic investigation generates far more data than any paragraph can hold without either
