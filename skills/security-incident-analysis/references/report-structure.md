@@ -194,11 +194,31 @@ touchpoint's values; a match on any single column is the seed of a cross-correla
 and should be called out explicitly in prose (the *why* — what the match means for
 attribution), not just left sitting in the table for the reader to notice.
 
-## Status / outstanding-items section
+## Status / outstanding-items table
 
-Keep one list of items still open and one of items resolved (or merge into one list with an
-explicit status per item: done / refuted / escalated / still-open). When an item's status
-changes, update it in place rather than leaving an old "not completed" note sitting next to
-a newer section that says the same thing is done — this exact contradiction is one of the
-most common and most confusing bugs this kind of document accumulates over a long
-investigation (see `pitfalls.md`, "stale correction").
+**One table, not two parallel lists.** An "outstanding items" list and a separate "next-steps
+status" list inevitably end up tracking the same items from two angles, and the moment one
+gets updated without the other, they contradict each other — one says "not completed," the
+other says "done," for the identical item. This is the single most common instance of the
+"stale correction" bug in `pitfalls.md`, and it is structural: two lists covering overlapping
+ground will drift apart regardless of how careful any single edit is. Merge on sight,
+whenever a second such list is noticed, rather than letting both persist and trying to keep
+them in sync.
+
+```
+| Item | Status | Detail | Evidence |
+|---|---|---|---|
+```
+
+- **Item**: the question or task, named once, the same name every time it's referenced
+  elsewhere in the document.
+- **Status**: a short tag — done, refuted, escalated, partially completed, in progress,
+  not completed, still open — kept current. This is the only column that should ever need
+  updating as work progresses; `Item` and the row's identity stay fixed.
+- **Detail**: one or two sentences, the *why*/*what it means*, not a re-narration of the
+  investigation — per "Write evidence, not prose about evidence" above.
+- **Evidence**: the citation, same discipline as everywhere else in this document.
+
+When an item's status changes, update the row in place. Never leave an old "not completed"
+row sitting in one place while a newer table elsewhere says the same work is done — if both
+exist, that is the bug, not two acceptable framings of the same fact.

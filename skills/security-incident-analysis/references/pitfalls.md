@@ -84,6 +84,25 @@ reference" as part of the definition of done for a correction, not an optional f
 This is exactly what the periodic cross-reference audit pass (see main skill file) exists to
 catch — run it regularly, not just once at the end.
 
+## Two parallel status lists, drifted apart
+
+A structural special case of the stale-correction bug above, common enough to name on its
+own: an "outstanding items" section and a separate "next-steps status" or "recommendations"
+section both track the same work, from two different angles, written at different points in
+the investigation. One gets updated when an item resolves; the other doesn't. The document
+now directly contradicts itself — one section says an item is "not completed," another says
+the identical item is "done" — and because the two sections use different words for the same
+item, a cross-reference grep for the exact phrase that changed may not even catch it.
+
+**Why it happens**: the two lists feel like they're tracking different things (what's left to
+do vs. whether a specific recommendation was followed) when they're actually the same
+underlying set of facts viewed twice. Each list gets maintained independently because neither
+author realizes it's the same list.
+
+**Fix**: the moment two status-tracking lists are noticed covering overlapping ground, merge
+them into one table — don't try to keep both in sync, that's the failure mode, not a
+mitigation for it. See `report-structure.md`, "Status / outstanding-items table."
+
 ## Fabricated-looking precise numbers
 
 A specific-sounding number (a session count, an exact end timestamp, a byte count) appears

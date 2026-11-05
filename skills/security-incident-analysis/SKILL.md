@@ -109,7 +109,9 @@ Two tiers, never one undifferentiated incident report:
   narrative does not live here — it lives in findings files, and `report.md` points to it.
   Also carries: an attacker-identity/asset cross-reference table and an identity-correlation
   table (which actor touched which system, from where, matched across IP/fingerprint/session
-  axes), an outstanding-items list, and a status section tracking what's done vs. still open.
+  axes), and **one** status/outstanding-items table — never a separate "outstanding" list and
+  a separate "next-steps status" list, which inevitably drift apart and contradict each other
+  (see "Status / outstanding-items table" in `references/report-structure.md`).
 - **One `changelog.md`, append-only.** `report.md` and the findings files always describe the
   *current* state of understanding — when a conclusion changes, the old text is corrected or
   replaced, not kept as history. `changelog.md` is the one place that history survives: one
