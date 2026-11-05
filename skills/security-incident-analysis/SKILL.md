@@ -268,6 +268,39 @@ credential; whether a finding's severity warrants notifying a party outside the 
 team. Flag these the moment they come up — don't let them wait at the bottom of an
 outstanding-items list where they can be mistaken for routine follow-up work.
 
+## Write evidence, not prose about evidence
+
+A forensic investigation generates far more data than any paragraph can hold without either
+drowning the reader or quietly dropping detail. Default to the structured form, not prose,
+whenever more than one of something is being described:
+
+- **A sequence of events, a set of hosts, a set of credentials, a comparison of before/after
+  state** → a table, one row per item. If you catch yourself writing "first X happened, then
+  Y happened, then Z" as a sentence, that's three table rows wearing a paragraph as a
+  disguise.
+- **A mechanism with hops** — a request passing through multiple systems, a pivot chain, an
+  auth boundary being crossed — → a diagram showing the actual path, labeled at each hop with
+  what changes (identity, protocol, network segment). A paragraph describing five hops in
+  sequence makes the reader reconstruct the diagram in their head; draw it instead.
+- **The raw evidence itself** → quote the actual log line, the actual query result, the
+  actual decoded payload, verbatim. Never paraphrase a timestamp, an IP, a status code, or a
+  field value into prose — a paraphrase is a second-hand claim that can drift from the
+  original and cannot be independently re-checked the way a verbatim quote can.
+
+**Prose earns its place for exactly one job: saying *why* something matters, not *how* it
+happened.** The *how* is the raw evidence — the query, the log line, the diagram of the
+request path. The *why* is the one or two sentences that tell the reader what the evidence
+means for root cause, attribution, or blast radius, and what to do differently because of it.
+A findings file that is 90% quoted raw log lines plus tables, with short connecting sentences
+that each state a conclusion rather than re-describe the quote above it, is the target shape —
+not a narrative that walks the reader through the investigation step by step.
+
+Test before writing a paragraph: if what you're about to write has two or more items sharing
+the same few facts (two IPs with a time and a verdict, three hosts with a status each), it's
+a table. If it names the actual evidence (a timestamp, a field, a value), it should be a
+verbatim quote, not a description of the evidence. If it does neither, it's narration, and
+narration earns its place only by stating what the evidence means, not what the evidence is.
+
 ## Tightening the prose
 
 Once the investigation stabilizes, run a prose-tightening pass over the findings files

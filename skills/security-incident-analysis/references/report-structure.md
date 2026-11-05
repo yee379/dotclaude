@@ -22,6 +22,9 @@ to:
   rather than presenting a guess as settled.
 - **Evidence**: always a citation to the specific findings file (and ideally section) that
   contains the raw proof — never a bare assertion with no pointer.
+- **Action/Outcome cells**: keep to a phrase stating what happened and why it matters, not a
+  narrative — the findings file is where the raw log line lives, the timeline row is where
+  the reader scans a hundred of these in sequence.
 - When a row's conclusion is later corrected, don't delete the old row silently — either
   update it in place with an explicit "(corrected, see below)" note, or add a new row and
   mark the old one superseded. A reader scanning the timeline should never be looking at a
@@ -36,19 +39,31 @@ to:
 
 ## Result: <one-line verdict — found / not found / partially resolved>
 
-<Raw evidence: exact log lines, exact queries used, exact timestamps/identifiers.
-Quote verbatim — do not paraphrase a log line away.>
+<One or two sentences: WHY this matters for root cause / attribution / blast radius.
+Not how it happened — the evidence below shows how. State the conclusion, not the trail
+to it.>
+
+<Raw evidence: exact log lines, exact queries used, exact timestamps/identifiers,
+quoted verbatim in a code block. If there are two or more events/hosts/identities
+sharing the same facts, that's a table (time, actor, action, outcome), not a paragraph
+describing each one in turn. If the mechanism has multiple hops (a request crossing
+systems, a pivot chain), draw it as a diagram with each hop labeled, not as a sentence
+walking through the hops in sequence. Never paraphrase a timestamp, IP, status code, or
+field value into prose — quote it.>
 
 ## Coverage
 
 <Explicitly state what time range / hosts / filters were actually checked, and —
 just as importantly — what was NOT checked and why (budget, outage, out of scope).
-A reader must be able to tell "clean" apart from "not yet attempted" at a glance.>
+A reader must be able to tell "clean" apart from "not yet attempted" at a glance. A
+table (sub-window × status × reason) scales better here than a bulleted list once
+there are more than a handful of sub-windows.>
 
 ## Conclusion
 
-<What this does and does not establish. Flag explicitly if this conclusion is
-provisional pending something else being resolved.>
+<What this does and does not establish, in one or two sentences — the "why," stated
+directly. Flag explicitly if this conclusion is provisional pending something else
+being resolved.>
 
 ## Still open
 
