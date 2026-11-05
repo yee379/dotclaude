@@ -4,6 +4,32 @@ Generic templates. Adapt column names/fields to what the actual investigation tr
 keep the shape: every row traceable to a source, every coverage claim explicit about its
 boundaries.
 
+## Changelog row (in `changelog.md`, separate file from `report.md`)
+
+Append-only, newest row at the bottom, never edited or reordered after being written — a
+correction to an old row is a new row, not an edit to the old one.
+
+```
+| Date/time | Change | Findings file |
+|---|---|---|
+```
+
+- **Date/time**: when the update to the record was made (investigation time), not when the
+  incident event occurred (that's the master timeline's job).
+- **Change**: one factual sentence stating what is now known, in plain declarative prose —
+  never provenance ("subagent X found...", "a sweep turned up..."). State the fact, not who
+  produced it or how. Examples of the right register: "Confirmed `151.64.9.44` as a 12th
+  attacker IP, Oct 27 WAR-file exfiltration against `srs-groupmanager`." "Refuted the ESO
+  controller as the secrets-leak mechanism — RBAC grant real, never exercised." "Corrected
+  the Authentik DB-dump window from 3 minutes/1 IP to over an hour/3 IPs."
+- **Findings file**: the citation backing the change, same discipline as every other table
+  in this document.
+
+Only material changes get a row: a new actor or target confirmed, a conclusion escalated/
+refuted/corrected, a coverage gap closed, a scope change to the blast radius. A routine
+sub-window sweep that came back clean and changed nothing is not a changelog entry — it
+belongs in the relevant findings file's coverage section, not here.
+
 ## Master timeline row (in `report.md`)
 
 One row per confirmed event, in chronological order. A markdown table with columns similar

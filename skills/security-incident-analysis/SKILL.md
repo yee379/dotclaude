@@ -34,8 +34,9 @@ creep — flag it, don't chase it.
 
 ## Checklist (read this under pressure, details below)
 
-- [ ] Set up `report.md` + a `findings-*.md` convention before the first query runs, in a
-  **version-controlled working directory** (see "Working-directory setup" below).
+- [ ] Set up `report.md` + a `findings-*.md` convention + `changelog.md` before the first
+  query runs, in a **version-controlled working directory** (see "Working-directory setup"
+  below).
 - [ ] Nail down trigger/scope with raw evidence before theorizing root cause.
 - [ ] Pick a single timezone convention and state it once; never silently convert a quoted
   raw timestamp.
@@ -49,6 +50,8 @@ creep — flag it, don't chase it.
 - [ ] Keep root cause, attribution, and blast radius as three standing, explicitly-tracked
   threads — not emergent side effects of chasing visible activity.
 - [ ] Run the cross-reference/re-audit pass regularly, not just once at the end.
+- [ ] Log every material update (new actor/target, escalation, reversal, closed gap) as a
+  `changelog.md` row — separate from, and never merged into, the master timeline.
 - [ ] Check convergence criteria before declaring a thread or the investigation done.
 - [ ] Hand off containment/remediation/escalation decisions explicitly — this skill
   investigates, it does not decide to rotate, isolate, or escalate on its own authority.
@@ -107,6 +110,12 @@ Two tiers, never one undifferentiated incident report:
   Also carries: an attacker-identity/asset cross-reference table and an identity-correlation
   table (which actor touched which system, from where, matched across IP/fingerprint/session
   axes), an outstanding-items list, and a status section tracking what's done vs. still open.
+- **One `changelog.md`, append-only.** `report.md` and the findings files always describe the
+  *current* state of understanding — when a conclusion changes, the old text is corrected or
+  replaced, not kept as history. `changelog.md` is the one place that history survives: one
+  row per update to the investigation's understanding (a new actor/target confirmed, a
+  conclusion escalated/refuted/corrected, a coverage gap closed), in the order it happened,
+  never edited or deleted once written. See "Changelog discipline" below.
 - **One `findings-<topic>.md` per investigative thread.** Named for the thread, not the date
   or the subagent that wrote it (`findings-credential-theft-mechanism.md`, not
   `findings-session3-output.md`). Contains the raw evidence: exact log lines, exact
@@ -146,6 +155,44 @@ When a new finding **escalates, reverses, or corrects** an earlier one (common �
 pointer-summary, and status line that described the old conclusion and update them too. A
 "REFUTED" finding that still has three other sections describing it as "unconfirmed" is a bug
 the next reader will trip over.
+
+## Changelog discipline — separate the incident timeline from the investigation's own history
+
+The master timeline and the changelog answer two different questions and must not be merged:
+
+- **The master timeline** is ordered by *incident time* — when the attacker did something.
+  It always shows the current, corrected understanding; it is not a history of how that
+  understanding changed.
+- **`changelog.md`** is ordered by *investigation time* — when a person or subagent updated
+  what's known. It is a history, and specifically a history of *changes to the record*, not a
+  second narrative of the incident. Every row is one of: a new actor or target confirmed, a
+  conclusion escalated/refuted/corrected, a coverage gap closed, or a major scope change
+  (a new vcluster/host/credential added to the blast radius). Routine sub-window sweeps that
+  came back clean and changed nothing do not get a row — the changelog tracks what changed in
+  the record, not every query that was run.
+
+**Write strict factual prose, not provenance.** A changelog row states what is now known,
+not who found it or how. "Confirmed `151.64.9.44` as a 12th attacker IP, Oct 27 WAR-file
+exfiltration against `srs-groupmanager`" is correct. "Subagent 3 discovered that..." or "a
+background sweep turned up..." is not — a reader of the changelog six months from now has no
+use for which subagent ran which sweep, only for what changed and when. This mirrors why raw
+evidence lives in findings files and not in `report.md`'s narrative: the changelog is a
+different audience again, one that wants the diff of the investigation's conclusions, not the
+mechanism of how any single conclusion was reached.
+
+Template, one row per entry, newest at the bottom (append-only, true chronological log —
+never reordered, never edited after the fact; a later correction to an earlier changelog
+entry is itself a new row, not an edit to the old one):
+
+```
+| Date/time | Change | Findings file |
+|---|---|---|
+```
+
+`Change` is one factual sentence — the new or corrected fact, stated directly, not the
+activity that produced it. `Findings file` is the citation for where the full evidence lives,
+exactly as everywhere else in this document. Keep rows short; this is a log, not a second
+report.
 
 ## Investigation phases
 
