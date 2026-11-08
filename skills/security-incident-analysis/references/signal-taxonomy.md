@@ -29,6 +29,34 @@ path to root cause: if you can determine *which* credential was the first one st
   automation.
 - "This credential was never used before the incident window" needs an actual backward
   sweep, not an assumption — do the sweep, and state its coverage explicitly.
+- **Know which authentication mechanism produces which identity string before asking "could
+  this be someone's normal login."** A platform often supports more than one way to
+  authenticate (a client certificate vs. an OIDC/SSO token vs. a bearer token), and each
+  mechanism writes a structurally different value into the same identity field — a
+  certificate's embedded subject/group fields vs. a token's own claims. A user's routine,
+  expected credential-setup command is not evidence that a *different* mechanism's privileged
+  identity string belongs to them: check which mechanism actually produced the string in
+  front of you before treating a named human's ordinary workflow as the explanation.
+- **A credential that is "architecturally shared" is not automatically "architecturally
+  confined."** Confirming a bootstrap/root credential explains a pattern of activity (see the
+  trap above) answers *who it authenticates as*, not *where the key material legitimately
+  lives*. A shared credential usable from more than one host is a separate, second question —
+  is that multi-host reach by design (a documented fleet-management convention, a
+  config-management push) or does it mean the key file has propagated somewhere outside its
+  intended scope? Don't let clearing the identity's *usage* substitute for checking the
+  credential's *distribution* — trace where the file actually lives and who/what is
+  authorized to hold a copy before calling multi-host use normal.
+- **When impersonation is in play, check whether the impersonated identity's own "home" scope
+  matches the scope being acted on.** A platform that supports impersonation usually lets the
+  impersonating credential borrow a *different* identity specifically to reach whatever that
+  identity's own authorization already covers — including a scope the impersonated identity
+  doesn't itself live in. A reliable discriminator between legitimate self-service (an
+  identity managing its own resources) and an impersonation-based escalation (a stolen
+  credential borrowing someone else's grant to reach a third scope) is whether the
+  impersonated identity's own namespace/tenant/account matches the namespace/tenant/account
+  actually being touched. A mismatch — identity X's home scope is A, but the impersonated
+  action touches scope B — is a strong, checkable signature worth searching for directly,
+  not just a detail to note after the fact.
 
 ## Network and pivot signals
 
@@ -84,6 +112,20 @@ the root cause.
   planted — a foothold on one system does not imply access to an adjacent system just
   because they share infrastructure.
 
+**A recognizable TTP worth naming explicitly: the self-cleaning ephemeral probe.** On any
+platform that lets an authenticated caller spin up a short-lived execution unit (a container,
+a sandbox, a serverless invocation), a recurring attacker pattern is: create a
+self-named/throwaway-named unit, interactively execute inside it, then delete it — all within
+one tight session, often repeated identically days apart from a different source address each
+time. Once you've confirmed one instance of this shape for a given actor, search specifically
+for the same create→exec→delete triplet (same or near-identical manifest, same naming
+convention, same privileged/impersonated identity) elsewhere in the incident — it is cheap
+infrastructure for the attacker to reuse and tends to recur rather than being a one-off. The
+interactive-exec portion of this pattern typically leaves no recoverable command content in
+the audit trail (unlike a one-shot command string passed as an argument) — say so explicitly
+rather than implying the commands run inside are known when only the session's open/close
+exists.
+
 ## Exfiltration and data-access signals
 
 **What to look for**: successful reads of sensitive data stores, not just the credential
@@ -136,3 +178,11 @@ same address).
   for. Anchor searches on the most specific available signal (a specific identity, a specific
   known-bad fingerprint) rather than a loose pattern that also matches routine noise — a
   loose filter will drown the real signal in volume.
+- **A gap in otherwise-regular activity that happens to align with the incident window feels
+  significant and might not be.** Stating "this is probably just an off-hours/weekend lull"
+  is a hypothesis, not a verdict, until it's checked against the same identity's behavior at
+  other times with no incident nearby. Pull the same window shape (same day-of-week span,
+  same duration) from several prior, uninvolved periods and compare the actual gap lengths
+  side by side — if the incident-adjacent gap is within the normal range, that's real
+  corroboration; if it's longer or more total than every other instance, the "mundane
+  explanation" doesn't actually hold and the gap deserves more scrutiny, not less.

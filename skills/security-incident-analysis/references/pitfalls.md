@@ -136,6 +136,92 @@ B — file/network/credential reachability) before writing a causal claim. If on
 correlation exists, say exactly that: "same operator session, two capabilities, no confirmed
 pipeline between them" — not "A led to B."
 
+## A deliberate filter exclusion becomes a permanent blind spot
+
+A sweep's filter correctly excludes a known-noisy identity (a shared bootstrap/root
+credential, a routine service account) to keep the signal visible — the exclusion is the
+right call for that sweep's purpose. But once it ships, the excluded identity is never
+swept on its own merits by anything else, because every later sweep either copies the same
+exclusion or nobody thinks to ask "what did we filter *out*, and has anyone looked at that
+on its own terms?" The excluded identity can sit unexamined for the rest of the
+investigation, even though it structurally could have been the thing being searched for.
+
+**Why it happens**: an exclusion that was clearly correct when written doesn't look like a
+gap — it looks like good filtering. There's no natural prompt to go back and check what the
+filter was hiding, especially once the sweep that used it is marked "done."
+
+**Fix**: every time a sweep's filter excludes an identity to reduce noise, record that
+exclusion explicitly as its own open item — "excluded `X` from this sweep; `X`'s own
+activity has not been separately reviewed" — not just a filter detail buried in a query
+string. Revisit excluded identities with a dedicated, differently-scoped sweep once the
+main thread settles, especially if that identity is privileged enough that its activity
+*could* be the mechanism under investigation. A later, unrelated query that happens to use a
+broader filter and stumbles onto the excluded identity is luck, not coverage — don't let
+finding something that way substitute for deliberately checking.
+
+## A suspicious-looking artifact mistaken for evidence of tampering
+
+A field value looks wrong on sight — a version string of `0.0.0`, a placeholder like
+`$Format` that was obviously never substituted, a user-agent that doesn't match what the
+named tool "should" send — and gets treated as a sign of spoofing or hand-crafted attacker
+tooling, without checking what the real, legitimate tool actually produces under normal
+build conditions.
+
+**Why it happens**: an oddity reads as suspicious because it doesn't match a mental model
+of what a "properly built" artifact looks like — but that mental model is often wrong, or
+incomplete, for tools that fall back to a placeholder when built without a release
+pipeline's version-stamping step. The suspicion is a reasonable first reaction; treating it
+as a conclusion without checking is the error.
+
+**Fix**: before concluding a field value is spoofed or fabricated, find the actual source
+or build configuration of the tool it claims to be from and check what that tool emits
+under an unstamped/dev build. A placeholder that looks broken is frequently a well-known,
+documented artifact of a specific build toolchain (e.g. a `git archive` `export-subst`
+placeholder, a library's hardcoded fallback version string) — one lookup settles it either
+way, and the lookup is cheap compared to the cost of chasing a false lead or, the opposite
+failure, dismissing a real spoofing attempt because "it looked like the usual placeholder."
+
+## A stale architectural premise blocks a real signal for the rest of the investigation
+
+An early pass concludes that a given log source structurally cannot carry a certain signal
+(e.g. "the host-level log never carries per-tenant/per-namespace detail, only the tenant's own
+log does") and that premise gets treated as settled fact for the rest of the investigation.
+Every later sweep for that signal is then scoped only to the sources the premise says can carry
+it — and the host-level source, which the premise wrongly excluded, is never queried for it
+again, even as new filters and query shapes are developed that would have found it.
+
+**Why it happens**: the premise was reasonable when first stated (often based on an early,
+narrower test that happened not to find the signal) and nothing about later work naturally
+revisits it — a scoping decision made once doesn't look like a hypothesis still in need of
+checking, it looks like settled architecture.
+
+**Fix**: treat any claim of the shape "this log source cannot contain X" as itself a finding
+that needs its own re-verification pass, not a permanent architectural fact — especially once
+new query shapes become available that weren't tried when the claim was first made. The moment
+a differently-filtered query against the "can't contain it" source actually returns the signal,
+explicitly flag every place that premise was relied on to scope a prior sweep, since those
+sweeps' negative conclusions are now suspect, not just incomplete.
+
+## A subagent's negative conclusion survives inside its own flagged gap
+
+A subagent explicitly names a time window or scope as not yet checked, then states a negative
+overall conclusion anyway ("X was never observed") that is only true if that flagged gap is
+also clean — without anyone going back to check the gap before the conclusion ships. The
+caveat and the verdict sit right next to each other in the same document, and the contradiction
+is easy to miss because the caveat reads as due diligence rather than as a live hole in the
+verdict it's attached to.
+
+**Why it happens**: naming the gap feels like the honest, complete version of the finding —
+the author did disclose it — but disclosure is not the same as resolution, and a reader (or a
+later pass) tends to absorb the confident verdict and skim past the caveat underneath it.
+
+**Fix**: a flagged-but-unswept window attached to a negative conclusion means the conclusion is
+provisional, not final — treat "not yet checked: window W" plus "X never occurred" as an
+internally inconsistent pair that must be resolved (by actually checking W) before the
+conclusion is written into `report.md` as settled. When closing exactly the window a prior
+pass flagged, expect to find something — that's precisely the condition the flag was raised
+for — and don't be surprised when the "clean" verdict around it turns out to need correcting.
+
 ## Subagent overspawn collapsing the investigation's own data source
 
 A subagent, given a broad task, spawns further subagents to parallelize it; those spawn more;
