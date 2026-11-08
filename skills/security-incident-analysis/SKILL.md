@@ -19,11 +19,11 @@ triggers:
 
 # Security Incident Analysis
 
-A long-running forensic investigation is a documentation-architecture problem as much as
-an investigative one. Evidence arrives out of order, across days, from flaky backends, through
+A long-running forensic investigation is a documentation-architecture problem as much as an
+investigative one. Evidence arrives out of order, across days, from flaky backends, through
 many parallel subagents. Without discipline the write-up rots: a finding gets corrected in one
-file and the correction never propagates; a subagent's unverified claim becomes a cited fact;
-a "not yet checked" quietly becomes "clean." This skill is the discipline that prevents that.
+file and the correction never propagates; a subagent's unverified claim becomes a cited fact; a
+"not yet checked" quietly becomes "clean." This skill is the discipline that prevents that.
 
 **The investigation has three deliverables, not one**: how the attacker got in (root cause),
 who/what the attacker is (actor attribution — IPs, tooling signatures, identities used), and
@@ -70,12 +70,12 @@ creep — flag it, don't chase it.
 
 Before the first query runs: if the investigation's working directory is not already a
 version-controlled repository, initialize one (`git init`), even if nothing else about the
-investigation touches git. A multi-day investigation accumulates many large edits across many
-files, often with no other backup mechanism — losing that to a bad overwrite or a destructive
-edit is expensive to redo and sometimes genuinely unrecoverable (raw evidence can scroll out of
-a log backend's retention before it's re-pulled). If there's a reason git can't be used, say so
-explicitly and pick an alternative (a timestamped copy directory, a different VCS) before
-editing starts — never proceed with zero backup by default.
+investigation touches git. A multi-day investigation accumulates many large edits with no other
+backup mechanism — losing them to a bad overwrite or a destructive edit is expensive to redo and
+sometimes unrecoverable (raw evidence can scroll out of a log backend's retention before it's
+re-pulled). If there's a reason git can't be used, say so and pick an alternative (a timestamped
+copy directory, a different VCS) before editing starts — never proceed with zero backup by
+default.
 
 **Commit every material change to `report.md` or a `findings-*.md` file as its own commit,
 immediately after writing it — not batched at the end of a session.** "Material" means anything
@@ -85,8 +85,8 @@ A commit this granular is what makes the commit hash in the changelog row actual
 pins the reader to the exact diff that made the change, not to "whatever the file looked like
 sometime that day." Write the commit message the same way as a changelog row: the fact that
 changed, not the mechanism ("Confirm `151.64.9.44` as a 12th attacker IP", not "Subagent 3
-finishes IP sweep"). Routine, no-op sweep updates (coverage extended, nothing found) can be
-batched into the next material commit rather than each getting their own.
+finishes IP sweep"). Batch routine, no-op sweep updates (coverage extended, nothing found) into
+the next material commit rather than committing each separately.
 
 ## Timestamp convention
 
@@ -98,15 +98,15 @@ Never silently convert a value inside a quote. State this rule explicitly at the
 `report.md` so a reader doesn't have to infer it from the first few rows, and hold it for the
 whole investigation — don't let some rows drift back to UTC because the writer was looking at
 a raw log line at the time. If the investigation's own humans genuinely work in a different
-timezone than Pacific, override the default explicitly and state that instead — but PST/PDT is
-the starting assumption, not UTC, since UTC-first narrative is what produces the most common
-version of this mistake: a quoted raw `Z` timestamp bleeding into the surrounding prose
-unconverted, read as if it were already local time.
+timezone than Pacific, override the default explicitly and state that instead. PST/PDT remains
+the starting assumption, not UTC — UTC-first narrative is what usually produces this mistake: a
+quoted raw `Z` timestamp bleeding into the surrounding prose unconverted, read as if it were
+already local time.
 
 When computing a duration or gap between two events, convert both to the same timezone first
 (PST/PDT, per the rule above) and show the arithmetic if it's not trivial — a wrong duration
-computed across a timezone boundary is a recurring, easy mistake and undermines trust in every
-other number nearby once caught.
+computed across a timezone boundary is a common mistake and undermines trust in every other
+number nearby once caught.
 
 ## Handling attacker-supplied content
 
@@ -117,15 +117,15 @@ see what it does" spirit — this also protects against the investigation itself
 causing further damage or triggering safety mechanisms that halt the work.
 
 For any credential, key, or secret value encountered: record its metadata (name, length,
-format/header, hash, mount location) in findings files, never the raw value itself. The
-point of an investigation is to confirm a credential exists and was reachable, not to
-reproduce it in plaintext inside a document that will itself need to be shared, stored, and
-eventually cleaned up.
+format/header, hash, mount location) in findings files, never the raw value itself. The point
+of an investigation is to confirm a credential exists and was reachable, not to reproduce it in
+plaintext inside a document that will itself need to be shared, stored, and eventually cleaned
+up.
 
 If decoding is blocked by a safety mechanism, that is a real, reportable limitation of the
-environment — document it as such (what was attempted, what blocked it) rather than
-retrying indefinitely or working around it; escalate to a human analyst outside the
-environment if the content genuinely needs full decoding.
+environment — document it (what was attempted, what blocked it) rather than retrying
+indefinitely or working around it; escalate to a human analyst outside the environment if the
+content genuinely needs full decoding.
 
 ## Document architecture
 
@@ -157,18 +157,18 @@ Two tiers, never one undifferentiated incident report:
 
 **Why two tiers**: a reader needs the master timeline to understand the incident in five
 minutes, and needs the findings files to audit any single claim down to its raw evidence. A
-report.md padded with paragraphs of narrative serves neither reader well — it's too long to
-skim and not detailed enough to audit.
+`report.md` padded with narrative serves neither: too long to skim, not detailed enough to
+audit.
 
-**Merge discipline**: when a report.md section grows into paragraphs, extract it into a
-findings file and collapse the section to a two-sentence pointer. When two findings files
-cover overlapping ground (e.g. two different sweeps of the same IP), merge into the
-better-fitting one and repoint every citation — don't leave two files telling slightly
-different stories about the same event.
+**Merge discipline**: when a `report.md` section grows into paragraphs, extract it into a
+findings file and collapse the section to a two-sentence pointer. When two findings files cover
+overlapping ground (e.g. two different sweeps of the same IP), merge into the better-fitting
+one and repoint every citation — never leave two files telling slightly different stories
+about the same event.
 
 **Scaling the file layout**: a flat directory of `findings-*.md` files works fine up to a few
-dozen. Past that, a reader (and every subagent) starts paying real cost just to figure out
-which file already covers a topic before starting new work. If the count grows past roughly
+dozen. Past that, a reader (and every subagent) pays real cost figuring out which file already
+covers a topic before starting new work. If the count grows past roughly
 30-40 files, move findings files into a `findings/` subdirectory grouped by investigative
 theme (e.g. `findings/credential-theft/`, `findings/lateral-movement/`), and keep `report.md`
 at the top level as the single entry point whose citations now include the subdirectory
@@ -190,46 +190,46 @@ pointer-summary, and status line that described the old conclusion and update th
 the next reader will trip over.
 
 **State the current fact, not the history of how it was reached.** Once a row or section is
-updated, write what is now known as a plain, undecorated statement — not "CORRECTED,
+updated, write what is now known as a plain, undecorated statement — never "CORRECTED,
 2026-11-07", "Reframed...", "NEW FINDING", or similar process labels inline in the timeline row
-or in a findings file's main body. That labeling is exactly what `changelog.md` is for (see
-"Changelog discipline" below); duplicating it inline narrates the same correction twice, in two
-different voices, in two different files, and the inline copy goes stale the next time the fact
-changes again while the changelog row (append-only) does not. The one exception is a findings
-file's own explicitly-named "Corrections" or "Superseded" subsection, written for a reader
-auditing how the understanding changed over time — confine process narration to that one
-subsection and keep every other section in the plain, current-fact voice.
+or a findings file's main body. That labeling is `changelog.md`'s job (see "Changelog
+discipline" below); duplicating it inline narrates the same correction twice, in two different
+voices, in two different files, and the inline copy goes stale the next time the fact changes
+again while the changelog row (append-only) does not. The one exception: a findings file's own
+explicitly-named "Corrections" or "Superseded" subsection, written for a reader auditing how
+the understanding changed over time — confine process narration to that one subsection and keep
+every other section in the plain, current-fact voice.
 
-This ban applies to every cell in the row, not only the outcome/conclusion column. A time
-cell reading `**Nov 2, 14:08:06** — **CORRECTED, ~2h earlier**` puts the process label in the
-one place a reader is least likely to think to look for it — the Time column exists to be
-scanned, not read for prose, so a label hiding there survives audit passes the longest. Give
-the cell only the current time; if the fact that this row's time *moved* is worth recording,
-it's a `changelog.md` row ("`23.151.8.10`'s earliest confirmed activity against
-`lcls-dataminer` moved ~2h earlier, to 14:08:06 PST"), not a parenthetical riding along in the
-timeline's own Time column.
+This ban applies to every cell in the row, not only the outcome/conclusion column. A time cell
+reading `**Nov 2, 14:08:06** — **CORRECTED, ~2h earlier**` puts the process label in the one
+place a reader is least likely to check — the Time column exists to be scanned, not read for
+prose, so a label hiding there survives audit passes the longest. Give the cell only the
+current time; if the fact that this row's time *moved* is itself worth recording, that's a
+`changelog.md` row ("`23.151.8.10`'s earliest confirmed activity against `lcls-dataminer` moved
+~2h earlier, to 14:08:06 PST"), not a parenthetical riding along in the timeline's own Time
+column.
 
-The same defect survives in miniature inside a cell's own wording, not just as a visible
-label. "5 `pods/exec` calls, not 4", "now confirmed to be three IPs, not one", "actually ran
-over an hour, not 3 minutes" all name the superseded number as part of the sentence — the
-reader has to notice it's being told what the count *used to be* alongside what it *is*. State
-only the current count: "5 `pods/exec` calls" (and, if the correction itself is load-bearing
-enough to need recording anywhere, that belongs in `changelog.md`, not folded into the fact's
-own clause). An exception earns its place only when the comparison itself is the finding — not
-the fact being corrected, but something the delta reveals, e.g. "two of the five calls carry no
-scripted command at all, unlike the other three" states a property of the current evidence, not
-the history of an earlier miscount.
+The same defect survives in miniature inside a cell's own wording, not just as a visible label.
+"5 `pods/exec` calls, not 4", "now confirmed to be three IPs, not one", "actually ran over an
+hour, not 3 minutes" all name the superseded number as part of the sentence — the reader has to
+notice it's being told what the count *used to be* alongside what it *is*. State only the
+current count: "5 `pods/exec` calls" (and, if the correction itself is load-bearing enough to
+record anywhere, put it in `changelog.md`, not folded into the fact's own clause). An exception
+earns its place only when the comparison itself is the finding — not the fact being corrected,
+but something the delta reveals, e.g. "two of the five calls carry no scripted command at all,
+unlike the other three" states a property of the current evidence, not the history of an
+earlier miscount.
 
 A **status transition** written into the outcome cell is the same pattern with a verdict word
 in place of a number: "Status: REOPENED, not closed", "no longer unresolved", "upgraded from
 low to high confidence" all narrate a change in the investigation's own belief state rather
 than stating the belief itself. A reader of the row doesn't need to know the row used to say
-something else — they need to know what's true now. Write the current status plainly ("Status:
-open — same source IP independently confirmed running the concurrent root-password spray,
-throwing the node itself into question") and, if the fact that the status *changed* is itself
-worth recording for someone auditing the investigation's own history, put that in
-`changelog.md` ("Reopened the `ppascual`/`sdfk8sc021` session: confirmed concurrent with the
-root-password spray from the same node"), never in the row that states the current fact.
+something else — they need what's true now. Write the current status plainly ("Status: open —
+same source IP independently confirmed running the concurrent root-password spray, throwing
+the node itself into question") and, if the fact that the status *changed* is itself worth
+recording for someone auditing the investigation's own history, put that in `changelog.md`
+("Reopened the `ppascual`/`sdfk8sc021` session: confirmed concurrent with the root-password
+spray from the same node"), never in the row that states the current fact.
 
 ## Topic-scoped timelines inside a findings file
 
@@ -241,16 +241,16 @@ across every target; a topic timeline orders only this file's own events, at fin
 the master timeline would ever carry (the master timeline gets one row per *topic*, pointing
 here; this table is where the topic's internal sequence actually lives). Add one once a topic
 exceeds roughly four or five sub-events — below that, a paragraph or the existing evidence
-tables already carry the sequence fine.
+tables already carry the sequence.
 
 **State the implication, not just the mechanism, in the row itself.** A timeline row that
-reports what a request returned, without also stating what that means for the incident, makes
-the reader do the inference work the row should have done. "Prometheus `kube_secret_info`
-query, returns Secret names only" is a fact; "confirms Secret *names* only — no `data` field,
-so the attacker did not yet hold any Secret's actual contents at this point" is the same fact
-plus the reason it's in the timeline at all. When a technical detail has a load-bearing
-negative implication for the incident narrative (what the attacker *didn't* have yet, what a
-mechanism *couldn't* do), write that implication into the row explicitly — don't leave it to be
+reports what a request returned, without stating what that means for the incident, makes the
+reader do the inference work the row should have done. "Prometheus `kube_secret_info` query,
+returns Secret names only" is a fact; "confirms Secret *names* only — no `data` field, so the
+attacker did not yet hold any Secret's actual contents at this point" is the same fact plus the
+reason it's in the timeline at all. When a technical detail has a load-bearing negative
+implication for the incident narrative (what the attacker *didn't* have yet, what a mechanism
+*couldn't* do), write that implication into the row explicitly — don't leave it to be
 reconstructed later from a detail three files away.
 
 **Cross-reference by what the row proves, not by a number that will move.** A topic timeline's
@@ -268,13 +268,13 @@ or reordering a section anywhere but the very end requires renumbering every sec
 insertion point, every in-file cross-reference to those sections, and every external citation
 into them (typically in `report.md`). A single mechanical pass (a blind find/replace or regex
 sweep across old-number → new-number) is easy to get subtly wrong — a rule meant to shift `§7`
-to `§8` can also match and double-shift an already-correct `§8.1` into `§9.1` if the replacements
-aren't ordered longest-match-first and aren't protected against re-matching their own output, and
-a rule targeting this file's own numbers can just as easily clobber an unrelated numbered
-reference into a *different* document that happens to share the same digits. Each of those
-failure modes produces a reference that looks plausible (a real-looking section number) but
-points at the wrong place, or at nothing — exactly the kind of error that's invisible on a quick
-read and only surfaces when a reader actually follows the pointer.
+to `§8` can also match and double-shift an already-correct `§8.1` into `§9.1` if the
+replacements aren't ordered longest-match-first and aren't protected against re-matching their
+own output, and a rule targeting this file's own numbers can just as easily clobber an unrelated
+numbered reference into a *different* document that happens to share the same digits. Each
+failure mode produces a reference that looks plausible (a real-looking section number) but
+points at the wrong place, or at nothing — invisible on a quick read, surfacing only when a
+reader actually follows the pointer.
 
 **Fix, in order of preference:**
 1. **Cite by heading text, not number, for anything another document points at**: "see
@@ -327,25 +327,24 @@ entry is itself a new row, not an edit to the old one):
 |---|---|---|---|
 ```
 
-`Change` is one factual sentence — the new or corrected fact, stated directly, not the
-activity that produced it. `Findings file` is the citation for where the full evidence lives,
-exactly as everywhere else in this document. `Commit` is the short hash (`git rev-parse
---short HEAD` right after committing) of the commit that made this change — write the
-changelog row and the commit in the same step: commit the material change first, then add the
-changelog row citing that hash, so the row never points at a commit that doesn't exist yet or
-goes stale waiting to be filled in. This is what makes "what changed and when" (the
-changelog's own job, stated above) independently re-checkable: `git show <hash> -- report.md
-findings-X.md` reproduces the exact diff the row describes, which a date/time stamp alone
-cannot — two edits on the same file the same day are otherwise indistinguishable. Keep rows
-short; this is a log, not a second report.
+`Change` is one factual sentence — the new or corrected fact, stated directly, not the activity
+that produced it. `Findings file` is the citation for where the full evidence lives, the same
+discipline as everywhere else in this document. `Commit` is the short hash (`git rev-parse
+--short HEAD` right after committing) of the commit that made this change — write the changelog
+row and the commit in the same step: commit the material change first, then add the changelog
+row citing that hash, so the row never points at a commit that doesn't exist yet or goes stale
+waiting to be filled in. This makes "what changed and when" (the changelog's job, above)
+independently re-checkable: `git show <hash> -- report.md findings-X.md` reproduces the exact
+diff the row describes, which a date/time stamp alone cannot — two edits on the same file the
+same day are otherwise indistinguishable. Keep rows short; this is a log, not a second report.
 
 ## Investigation phases
 
-1. **Establish the trigger and scope.** What was observed, when, and by whom. What systems/
-   identities does that observation implicate directly. Resist the urge to theorize about
-   root cause before this is nailed down with raw evidence.
-2. **Reconstruct the touched-asset graph.** Every system, credential, identity, and account
-   the incident evidence connects to, growing outward from the trigger. This becomes the
+1. **Establish the trigger and scope.** What was observed, when, by whom, and which systems/
+   identities that observation implicates directly. Resist theorizing about root cause before
+   this is nailed down with raw evidence.
+2. **Reconstruct the touched-asset graph.** Every system, credential, identity, and account the
+   incident evidence connects to, growing outward from the trigger. This becomes the
    blast-radius deliverable and the backbone of the master timeline.
 3. **Pivot on identity, not just IP.** An IP is the weakest attribution signal (NAT, shared
    infrastructure, VPN exits all break it) — see `references/signal-taxonomy.md`. Pivot on
@@ -376,36 +375,37 @@ A confirmed touchpoint is evidence of two things, not one: that the event happen
 whatever it required must already have been true, and whatever it grants must remain true
 going forward, until something specifically closes it. Treat both as default working
 assumptions the moment the event is confirmed — not conclusions to wait for more evidence
-before drawing, and not things that need their own separate confirmation before being acted on
-in the investigation's own reasoning.
+before drawing, and not things needing their own separate confirmation before being acted on in
+the investigation's own reasoning.
 
 **Forward**: a confirmed access grant is assumed to persist until an event specifically closes
 it — a credential rotation, a session termination, a host rebuild, an explicit revocation.
 "We saw them SSH in at time T" does not mean "they had access at time T" — it means "assume
-they had access from T until something closes it," and the investigation's blast-radius
-deliverable should treat every system reachable from that access as touched for the entire
-open interval, not just at the instant of the observed login. This is why `findings-cert-storage.md`'s
-`sdflogin003` host-integrity gap (an attacker had root; nothing in the logs shows it being
-undone) is correctly treated as an open risk for the whole gap, not cleared the moment the
-attacker's own session happened to end — the session ending is not the same event as the
-access being closed, and conflating the two is the mistake this section exists to prevent.
+they had access from T until something closes it," and the blast-radius deliverable treats
+every system reachable from that access as touched for the entire open interval, not just at
+the instant of the observed login. This is why `findings-cert-storage.md`'s `sdflogin003`
+host-integrity gap (an attacker had root; nothing in the logs shows it being undone) is
+correctly treated as an open risk for the whole gap, not cleared the moment the attacker's own
+session happened to end — the session ending is not the same event as the access being closed,
+and conflating the two is the mistake this section exists to prevent.
 
 **Backward**: a confirmed use of a credential, key, or access path implies that whatever
 obtaining it required was already true strictly before the first confirmed use — the first
 sighting of a successful SSH login with a given key is evidence that the key was already
-obtained before that moment, not evidence that the key was obtained at that moment. Treat the
-"how was this obtained" question as having a deadline earlier than the first confirmed use, and
-scope the backward sweep (see "Investigation phases" above) to include that earlier window
-specifically, not just "further back in case the same signature recurs." A first-sighting
-timestamp is a ceiling on the theft/acquisition date, never a floor.
+obtained before that moment, not that it was obtained at that moment. Treat "how was this
+obtained" as having a deadline earlier than the first confirmed use, and scope the backward
+sweep (see "Investigation phases" above) to include that earlier window specifically, not just
+"further back in case the same signature recurs." A first-sighting timestamp is a ceiling on
+the theft/acquisition date, never a floor.
 
 **State both inferred intervals explicitly, every time, distinguished from the directly
 observed instants.** A table or timeline row that reports only the instant(s) actually seen in
 a log — "credential used at T1, T2, T3" — understates the finding. State the inferred interval
 alongside it: "credential confirmed in use T1–T3; assumed held from before T1 (undetermined
 start) through at least T3, and not confirmed revoked/rotated until <event, time>, if ever."
-This is a different claim from the observed instants and needs its own citation if the closing
-event is itself confirmed — don't let "last seen at T3" silently read as "access ended at T3."
+This is a different claim from the observed instants and needs its own citation when the
+closing event is itself confirmed — don't let "last seen at T3" silently read as "access ended
+at T3."
 
 **This generalizes past credentials to every resource class the investigation tracks** —
 network reachability (if a pod could reach a host once, assume it still can unless a
@@ -413,21 +413,20 @@ NetworkPolicy or firewall change is confirmed), RBAC grants (if a binding was ef
 assume it still is unless the binding or its subject was confirmed changed), data exposure (if
 a secret's value was read once, assume the reader retained a copy indefinitely — rotation
 closes future use of that value, it does not retroactively un-expose the copy already taken).
-Apply the same pattern each time: name what the confirmed event implies was already true
-before it, name what it implies remains true after it, and name the specific event (if any)
-that would close each direction — don't leave either direction as a silent default of "we only
-know what we saw."
+Apply the same pattern each time: name what the confirmed event implies was already true before
+it, name what it implies remains true after it, and name the specific event (if any) that would
+close each direction — never leave either direction as a silent default of "we only know what
+we saw."
 
 **Do not let this license weaker evidence standards.** The inferred interval is still a
-hypothesis in the sense of "Fact vs. hypothesis" above — label it as such ("Assumed held from
-before T1; not independently confirmed") rather than writing it into the record with the same
-confidence as a directly observed instant. What changes is the default: absent a specific
-closing event, the open interval is the working assumption the rest of the investigation reasons
-from (e.g. in scoping what to check as touched/reachable), not something that has to be proven
-open before being treated as open. A later pass that finds the closing event (rotation
-confirmed, access revoked, host rebuilt) narrows the interval and that narrowing itself follows
-the normal correction discipline above — update the row, note the fact plainly, log the change
-in `changelog.md`.
+hypothesis per "Fact vs. hypothesis" below — label it as such ("Assumed held from before T1;
+not independently confirmed") rather than writing it into the record with the same confidence
+as a directly observed instant. What changes is the default: absent a specific closing event,
+the open interval is the working assumption the rest of the investigation reasons from (e.g. in
+scoping what to check as touched/reachable), not something that has to be proven open before
+being treated as open. A later pass that finds the closing event (rotation confirmed, access
+revoked, host rebuilt) narrows the interval, and that narrowing follows the normal correction
+discipline above — update the row, state the fact plainly, log the change in `changelog.md`.
 
 ## Dispatching subagents
 
@@ -437,7 +436,7 @@ the specific question, the exact data source/query pattern to start from, the di
 rules below, and which findings file to write into.
 
 **Never let a subagent write a permanent claim it has not itself verified against raw
-evidence.** A subagent that reports "likely clean" based on summarizing a prior pass, without
+evidence.** A subagent reporting "likely clean" based on summarizing a prior pass, without
 re-running the underlying query itself, has not verified anything — treat its output as a
 hypothesis, not a finding, until something re-runs the actual check.
 
@@ -498,8 +497,8 @@ cheap probe-and-adapt loop:
    that's the signal to stop doubling, not wait for an outright failure).
 
 This converges on an efficient chunk size empirically, per query shape and per backend, rather
-than hand-picking one window size for an entire sweep and eating a timeout every time that
-guess is wrong. The right size differs by query shape (a broad substring filter saturates at a
+than hand-picking one window size for an entire sweep and eating a timeout every time the guess
+is wrong. The right size differs by query shape (a broad substring filter saturates at a
 smaller window than a narrow structured-field filter) and by how busy the backend currently is
 (see the concurrency note below) — re-adapting within a single sweep, rather than fixing a
 constant up front, handles both.
@@ -611,8 +610,8 @@ part of the timeline. Look specifically for:
 - A status/outstanding-items list that still says "not completed" for something another
   section already marks "done."
 
-Fix every discrepancy found — don't just log it. This pass is cheap relative to the cost of
-someone acting on a stale conclusion three sections later.
+Fix every discrepancy — don't just log it. This pass is cheap relative to the cost of someone
+acting on a stale conclusion three sections later.
 
 ## Convergence criteria
 
@@ -641,7 +640,7 @@ mid-investigation (an exception: if the user has explicitly authorized a specifi
 containment action, such as a credential rotation, as part of this engagement — then do it,
 and log it in the report like any other event).
 
-Keep a standing, visible line item for anything that needs a human decision rather than more
+Keep a standing, visible line item for anything needing a human decision rather than more
 investigation: whether discovered activity is authorized (an internal red-team/pentest
 exercise, a sanctioned audit) rather than hostile; whether and when to rotate a specific
 credential; whether a finding's severity warrants notifying a party outside the investigation
@@ -732,8 +731,8 @@ pitfall is this rule's single most common violation, and the fix described there
 check yourself, or explicitly label the claim unverified) is not optional before a claim enters
 a findings file.
 
-**A findings file states what the evidence shows, not what it suggests, implies, or might
-mean.** Draw a hard line between two kinds of sentence:
+**State what the evidence shows, not what it suggests, implies, or might mean.** Draw a hard
+line between two kinds of sentence:
 
 - A **fact**: directly supported by a specific, cited, re-checkable piece of evidence — a log
   line, a query result, a file's contents, a command's output. Write these in the main body of
@@ -765,24 +764,23 @@ Never let a hypothesis migrate into the main body dressed as a fact. Concretely:
   hypothesis to a fact just because it's been written down several times.
 
 **Mark the exception, not the default.** Every fact in a findings file or `report.md` is
-already required (above) to be independently verified against raw evidence before it's
-written down — that is the baseline, not an achievement, so don't decorate a verified claim
-with "independently re-verified this session," "confirmed via direct re-query," or similar.
-A findings file whose claims are tagged "verified" throughout reads as if verification were
-optional and this one instance earned a badge for doing it anyway; it also inflates the file
-with a phrase repeated on every line that carries no information once the file's own
-up-front rule already guarantees it. Only mark the opposite case, because that's the one the
-next reader cannot otherwise detect: a claim that has **not** itself been independently
-checked against raw evidence by whoever is writing it down — inherited from a prior pass,
-taken from a subagent's summary, or restated from an earlier document without re-running the
-query. Label that plainly and specifically: "Not independently re-checked this session;
-relies on the raw lines already quoted in `findings-X.md`" or "Carried forward from the
-2026-10-30 pass, not re-verified here." A gap in verification is itself a fact worth a
-sentence; a verified fact needs no sentence announcing that it is one. When re-stating an
-earlier finding (in a summary, a timeline row, a cross-reference), carry an *unverified*
-status forward explicitly — don't let a restatement read as freshly confirmed just because
-it's phrased in the confident voice that `references/technical-prose.md`-style writing
-otherwise calls for.
+already required (above) to be independently verified against raw evidence before it's written
+down — that is the baseline, not an achievement. Never decorate a verified claim with
+"independently re-verified this session," "confirmed via direct re-query," or similar: a
+findings file whose claims are tagged "verified" throughout reads as if verification were
+optional and this one instance earned a badge for doing it anyway, and the repeated phrase
+carries no information once the file's own up-front rule already guarantees it. Mark only the
+opposite case, because that's the one the next reader cannot otherwise detect: a claim that has
+**not** itself been independently checked against raw evidence by whoever is writing it down —
+inherited from a prior pass, taken from a subagent's summary, or restated from an earlier
+document without re-running the query. Label that plainly and specifically: "Not independently
+re-checked this session; relies on the raw lines already quoted in `findings-X.md`" or "Carried
+forward from the 2026-10-30 pass, not re-verified here." A gap in verification is itself a fact
+worth a sentence; a verified fact needs no sentence announcing that it is one. When restating an
+earlier finding (in a summary, a timeline row, a cross-reference), carry an *unverified* status
+forward explicitly — never let a restatement read as freshly confirmed just because it's
+phrased in the confident voice that `references/technical-prose.md`-style writing otherwise
+calls for.
 
 **Cross-reference before writing, not after.** Before a new finding goes into a findings file,
 check it against every existing row in the identity-correlation table and every relevant prior
@@ -795,11 +793,11 @@ first place.
 
 ## Tightening the prose
 
-Once the investigation stabilizes, run a prose-tightening pass over the findings files
-(never over raw evidence — code blocks, log lines, numbers, identifiers are read-only).
-Forensic writing earns its length through evidence density; cut filler and restatement, never
-a caveat, a number, an "unresolved" qualifier, or a cross-reference. If a file has no slack,
-leave it alone — don't edit a lean file just to have made an edit.
+Once the investigation stabilizes, run a prose-tightening pass over the findings files (never
+over raw evidence — code blocks, log lines, numbers, identifiers stay read-only). Forensic
+writing earns its length through evidence density; cut filler and restatement, never a caveat,
+a number, an "unresolved" qualifier, or a cross-reference. If a file has no slack, leave it
+alone — don't edit a lean file just to have made an edit.
 
 ## Common pitfalls, generalized
 
