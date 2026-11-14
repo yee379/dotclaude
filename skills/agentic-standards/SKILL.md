@@ -55,6 +55,13 @@ See `/multi-agent-handbook` Section 1 for the full model routing matrix. Summary
 - Commit messages: ultra terse. One line, imperative, conventional-commit type prefix (`feat:`,
   `fix:`, `docs:`, `refactor:`, ...), subject only — no body, no restating the diff, no filler.
   Reserve a body only for an irreversible or high-risk change that needs a rollback note.
+- Open a pull request only for a block of related changes that reaches an end goal: a todo
+  finished, a feature complete, a rollout step applied with its records. Each PR costs the user a
+  review and a merge, so never open one for a small doc or progress update — a status line, a
+  "step N applied" note, a one-file record. Put those on the branch of the work they describe, or
+  hold them for the next PR that closes related work. Push branches as work completes; run
+  `gh pr create` only when the block is ready. When unsure whether a change deserves its own PR,
+  batch it.
 
 ## Review Focus for AI-Generated Code
 

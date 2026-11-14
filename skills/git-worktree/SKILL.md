@@ -70,6 +70,10 @@ Never `cd` between worktrees mid-session when `CLAUDE.md` forbids changing direc
 Merge only when the user asks or the task plan calls for it. Finishing a unit of work does not by
 itself authorize merging into `<base>`.
 
+Likewise, finishing a unit does not by itself call for a pull request. Open one only when a block of
+related units reaches an end goal; small doc and progress updates ride along on that branch
+(`agentic-standards` § Work Isolation & Commit Discipline).
+
 Merge from the primary checkout, not from inside the worktree — a branch checked out in a worktree
 cannot be merged into a checkout of the same branch elsewhere.
 
