@@ -63,6 +63,48 @@ See `/multi-agent-handbook` Section 1 for the full model routing matrix. Summary
   `gh pr create` only when the block is ready. When unsure whether a change deserves its own PR,
   batch it.
 
+### Stacked pull requests
+
+Stack the PRs when one block of work is too large to review as one PR, but splits into layers that
+each make sense alone. Examples: a release, then the pin that deploys it; a rename, then each
+environment's cut-over. Each layer is a PR whose base is the branch below it, so its diff shows only
+its own layer. A stack does not license small PRs: every layer must still pass the PR rule above.
+
+**Build the stack**
+- Branch each layer from the one below, and name the branches in order, for example
+  `feat/<task>-1-<what>`, `feat/<task>-2-<what>`. One worktree per stack is enough; `git switch`
+  between its layers. Two worktrees cannot hold the same branch.
+- Open the bottom PR against the default branch, and each later one against the layer below:
+  `gh pr create --base feat/<task>-1-<what> --head feat/<task>-2-<what>`.
+- Put the stack in every PR body, bottom first, with this PR marked:
+  `Stack: #101 → **#102 (this)** → #103. Merge in order; review this PR's diff only.`
+- Keep a stack to three or four layers. A longer one usually means the plan needs re-splitting.
+
+**Check CI before relying on it**
+- Read the workflows' `on.pull_request.branches`. A filter such as `branches: [main]` skips every PR
+  whose base is another layer, so its checks never run until it is retargeted.
+- Required status checks and rulesets usually apply to the default branch only. A layer that targets
+  another layer can therefore look mergeable with nothing checked. Run the checks on each layer
+  before calling it ready.
+
+**Change a lower layer**
+- Commit the fix on the lower branch, push it, then bring it up through each higher layer by
+  merging: `git switch <upper> && git merge <lower> && git push`. A merge needs no force-push.
+- Rebase only if the repository requires linear history. Then rebase each layer onto the one below,
+  bottom up, and push with `--force-with-lease`, never `--force`.
+
+**Merge the stack**
+- Merge bottom up, one layer at a time, each with `gh pr merge <n> --match-head-commit <sha>` once
+  its checks pass on the commit being merged.
+- After a layer merges, retarget the next one to the default branch:
+  `gh pr edit <next> --base <default>`. GitHub retargets it by itself only when the merged layer's
+  branch is deleted (`delete_branch_on_merge`, or `gh pr merge --delete-branch`).
+- With merge commits, the retargeted layer's diff shrinks to its own commits, and no rebase is
+  needed. With squash merges, the lower layer's commits are rewritten, so rebase the next layer
+  first: `git rebase --onto <default> <old lower tip> <next>`, then push `--force-with-lease`.
+- Never merge a higher layer into a lower one, or into a lower layer's branch, to skip ahead. That
+  lands the upper layer's changes unreviewed under the lower PR.
+
 ## Review Focus for AI-Generated Code
 
 Prioritize:
