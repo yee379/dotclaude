@@ -1,12 +1,13 @@
 ---
 name: board-review
-description: Orchestrates the board review pipeline for codebase and platform changes. Runs mode-appropriate reviewers in parallel, iterates until all pass in the same round. Use when asked to "run a full review", "board review this", "gate this plan", or "is this ready to apply/build?".
+description: Orchestrates the board review pipeline for codebase and platform changes. Runs a restricted set of mode-appropriate reviewers in parallel (three at most by default), iterates until all pass in the same round. Use when asked to "run a full review", "board review this", "gate this plan", or "is this ready to apply/build?".
 origin: ECC
 ---
 
 # Board Review
 
-Runs a board of parallel reviewers. Reviewers propose plan amendments in their own output files;
+Runs a restricted board of parallel reviewers: the fewest that cover the domains the plan touches,
+three at most unless the user asks for more. Reviewers propose plan amendments in their own output files;
 the main session is the single writer and applies them. If an applied amendment changes what gets
 built, the reviewers whose domain it touches re-review, and every other reviewer's pass carries
 forward with the plan revision it reviewed. Repeats until every required reviewer has passed the
@@ -32,8 +33,8 @@ your reply, NOT wrapped in backticks.** The fenced blocks in this file show the 
 | None of the above — software design, API, feature, refactor | **codebase** |
 
 **At Step 0, read `references/[mode]-board.md`** (`~/.claude/skills/board-review/references/[mode]-board.md`).
-All mode-specific configuration lives there: reviewer list, model routing, triage table, plan
-excerpt routing, priority hierarchy, dashboard rows, summary metrics, verdict labels, no-plan
+All mode-specific configuration lives there: reviewer list, model routing, triage table, triage
+priority, plan excerpt routing, priority hierarchy, dashboard rows, summary metrics, verdict labels, no-plan
 message, next steps, commit messages. "The loaded config" below means that file.
 
 `references/subagent-protocol.md` holds the write-as-you-go output contract every reviewer
@@ -51,7 +52,7 @@ reviewer appears to be buffering findings to the end.
   [Mode detect → load config]
       │
       ▼
-  [Triage]      which reviewers are relevant for this change?
+  [Triage]      the fewest reviewers that cover the plan (cap 3)
       │
       ▼
   [Precision gate]  measure ground truth · run the sweep · fix inline
@@ -104,33 +105,46 @@ Summarise the plan in 2–3 sentences so the user can confirm you read the right
 
 ## Step 1: Triage
 
-Use the triage table from the loaded config. **Default: a restricted board** — run only the
-reviewers whose domain the plan's surface actually touches.
+Use the triage table and the triage priority from the loaded config. **Default: a restricted
+board** — the fewest reviewers that cover every domain the plan touches, and **no more than
+three**. A full board runs only when the user asks for it.
 
 For each reviewer, in order:
 1. **Hard skip** — the skip condition from the loaded config matches. Skip.
 2. **No signal** — the skip condition doesn't match, but the plan's Problem Statement, Goals, and
    Design also name nothing in that reviewer's actual domain (no auth/secrets/endpoints for
    security-review, no new service boundary for arch-review, no user-facing surface for
-   codebase-ux-review, …). Skip, reason: "no signal in plan for this domain."
-3. **Ambiguous** — genuinely unclear either way, or the plan is too thin to tell. Include the
-   reviewer — ambiguity resolves toward running, never toward skipping.
+   codebase-ux-review, no external standard or interface for standards-review, …). Skip, reason:
+   "no signal in plan for this domain."
+3. **Ambiguous** — genuinely unclear either way. Skip, reason: "ambiguous — add on request."
+   Security is the exception: an ambiguous security reviewer stays in, because a missed security
+   defect is the costliest miss and the hardest to reverse. A plan too thin to triage (no Design
+   section, or a stub) is not guessed at: run only the first reviewer in the triage priority, and
+   tell the user the plan needs `/draft-prd`.
+4. **Cap** — if more than three reviewers remain, keep the first three in the triage priority.
+   Skip the rest, reason: "over the cap of 3 — add on request."
+5. **Floor** — if none remain, there is no board. Say so, set the status back to `⬜ Open` in both
+   files, and record `board skipped — no domain signal` under `## Key Decisions`.
 
 ```markdown
 **Triage complete — <N> of <M> reviewers running (restricted board).**
 
 | Reviewer | Decision | Reason |
 |---|---|---|
-| <name> | ✅ run | <the domain signal that matched, or "ambiguous — included by default"> |
-| <name> | ⊘ skip | <the skip condition, or "no signal in plan for this domain"> |
+| <name> | ✅ run | <the domain signal that matched, or "security — ambiguous, kept"> |
+| <name> | ⊘ skip | <the skip condition, "no signal in plan for this domain", "ambiguous — add on request", or "over the cap of 3 — add on request"> |
 
-Say "full board" to run every reviewer regardless of triage, or name reviewers to add.
+Say "add <reviewer>" to run a skipped one, or "full board" to run every reviewer.
 
 Starting Round 1.
 ```
 
-A skipped reviewer always names the reason — a hard skip condition quoted from the config, or the
-absence of domain signal. "SKIP" with no reason cannot be audited later.
+A skipped reviewer always names the reason — a hard skip condition quoted from the config, the
+absence of domain signal, the ambiguity, or the cap. "SKIP" with no reason cannot be audited later.
+
+**Triage is not final.** If an applied amendment brings a new domain into the plan, add the one
+reviewer for that domain to the next round, even past the cap. A later round never adds a reviewer
+for any other reason.
 
 ---
 

@@ -12,8 +12,24 @@ All reviewers run at **opus**. Do not downgrade to Sonnet.
 | doc-review | `dc` | Identify every doc that needs updating — README, ARCHITECTURE, API docs, runbooks, CHANGELOG, ADRs, CONTRIBUTING. Add gaps to the plan. |
 | security-review | `sr` | Check secrets, auth, input validation, injection vectors, supply chain, Kubernetes workload security. |
 | codebase-ux-review | `ux` | Evaluate the feature through the eyes of an S3DF scientist — discoverability, first-use clarity, documentation quality, error UX, and workflow fit. |
+| standards-review | `st` | Verify each external standard the plan implements or departs from — RFCs, W3C/ISO/IEEE specs, NIST, OWASP, CIS, published industry practice — against its primary source, and check the design conforms or records the deviation. |
 
 `codebase-ux-review` is triage-gated — skip if the change has no direct user-facing surface area.
+
+## Triage priority
+
+When more than three reviewers survive triage, keep the first three in this order — most costly and
+least reversible miss first:
+
+1. security-review (`sr`)
+2. codebase-arch-review (`ar`)
+3. codebase-eng-review (`er`)
+4. standards-review (`st`)
+5. research (`dr`)
+6. codebase-ux-review (`ux`)
+7. doc-review (`dc`)
+
+`doc-review` ranks last because `/closeout-prd` repairs a missed doc after the change ships.
 
 ## Triage skip conditions
 
@@ -25,6 +41,7 @@ All reviewers run at **opus**. Do not downgrade to Sonnet.
 | doc-review | change is purely internal/infra with no user-facing surface, no API changes, no new commands or config |
 | security-review | change has no user input, no auth changes, no new API endpoints, no secrets, no new K8s workloads |
 | codebase-ux-review | change has no direct user-facing surface — pure internal/infra, backend refactor, or platform-only work with no new CLI, API, docs, or workflows that scientists interact with directly |
+| standards-review | change implements, consumes, or extends no external protocol, file or data format, API contract, auth or crypto scheme, identifier or versioning scheme, or compliance framework, and no published practice governs its domain — purely internal logic |
 
 ## Plan excerpt routing
 
@@ -36,6 +53,7 @@ All reviewers run at **opus**. Do not downgrade to Sonnet.
 | doc-review | Problem Statement, Goals, Non-Goals, Implementation Plan (step titles only) |
 | security-review | Problem Statement, Design (full), Implementation Plan (step titles only), Open Questions |
 | codebase-ux-review | Problem Statement, Goals, Non-Goals, Design (full), Open Questions |
+| standards-review | Problem Statement, Goals, Requirements, Design (full), Open Questions |
 
 If the task file has no Design section or it is a stub, include the full file for all reviewers.
 
@@ -48,6 +66,7 @@ Most important sections first — subagents complete these before lower-priority
 - research: assumption verification → dependency health → obsolescence
 - doc-review: mandatory doc list → gaps
 - security-review: auth/authz → injection → secrets
+- standards-review: MUST-level conformance → currency of cited standards → undocumented deviations → industry practice
 
 ## Final summary metrics block
 
@@ -58,10 +77,12 @@ codebase-eng-review      {✅/⚠️/❌/—}  {N issues}
 doc-review               {✅/⚠️/❌/—}  {N issues}
 security-review          {✅/⚠️/❌/—}  {N issues}
 codebase-ux-review       {✅/⚠️/❌/—}  {N issues}
+standards-review         {✅/⚠️/❌/—}  {N issues}
 ------------------------------------------------------------
 ADRs written:          {N}  (in docs/adr/)
 Test plan written:     {Y/N}  (in todo/ task file)
 Doc gaps added:        {N}
+Standards checked:     {N}  ({M} deviations)
 Accepted warnings:     {N}
 Blocking issues:       {N}
 Opportunities logged:  {N}  (non-blocking, in task file follow-ups)
@@ -76,6 +97,7 @@ codebase-eng-review      ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 doc-review               ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 security-review          ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 codebase-ux-review       ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
+standards-review         ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 ```
 
 ## Verdict labels

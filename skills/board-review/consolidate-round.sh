@@ -26,9 +26,10 @@
 # Reviewer codes:
 #   Codebase: dr=research  ar=codebase-arch-review  er=codebase-eng-review
 #             dc=doc-review  sr=security-review  ux=codebase-ux-review
+#             st=standards-review
 #   Platform: pa=codebase-arch-review(platform)  cr=platform-capacity-review
 #             ps=platform-security-review  po=platform-ops-review
-#             pe=platform-eng-review  dc=doc-review
+#             pe=platform-eng-review  dc=doc-review  st=standards-review
 #
 # Example:
 #   consolidate-round.sh todo/review/007-my-feature 1 dr ar er dc sr
@@ -49,6 +50,7 @@ code_to_name() {
     dc) echo "doc-review" ;;
     sr) echo "security-review" ;;
     ux) echo "codebase-ux-review" ;;
+    st) echo "standards-review" ;;
     pa) echo "codebase-arch-review(platform)" ;;
     cr) echo "platform-capacity-review" ;;
     ps) echo "platform-security-review" ;;

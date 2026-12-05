@@ -1,7 +1,7 @@
 # Subagent Protocol — Reviewers Running Inside /board-review
 
 Shared by `codebase-arch-review`, `codebase-eng-review`, `codebase-ux-review`, `doc-review`,
-and `security-review`. The orchestrator provides two paths:
+`security-review`, and `standards-review`. The orchestrator provides two paths:
 
 - `Plan file:` — path to read from disk
 - `Output file:` — path to write findings to (e.g. `todo/review/<slug>/round-N-<xx>.md`)

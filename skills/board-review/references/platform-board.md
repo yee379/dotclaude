@@ -2,7 +2,7 @@
 
 ## Reviewers and model routing
 
-`codebase-arch-review` (platform mode) and `platform-security-review` run at **opus**.
+`codebase-arch-review` (platform mode), `platform-security-review`, and `standards-review` run at **opus**.
 `platform-capacity-review`, `platform-ops-review`, `platform-eng-review`, `doc-review` run at **sonnet**.
 
 | Reviewer | Code | Model | Role |
@@ -13,6 +13,22 @@
 | platform-ops-review | `po` | sonnet | Evaluate operational readiness — runbooks, alerting, rollback procedures, on-call impact. |
 | platform-eng-review | `pe` | sonnet | Review manifest correctness, Helm chart quality, CI/CD integration, implementation checklist. |
 | doc-review | `dc` | sonnet | Identify every doc that needs updating — runbooks, ADRs, operator guides, CHANGELOG. Add gaps to the plan. |
+| standards-review (platform mode) | `st` | opus | Verify each external standard the plan implements or departs from — Kubernetes API versions and deprecation policy, CNI/CSI/CRI and OCI specs, CIS/NIST hardening, RFCs — against its primary source, and check the design conforms or records the deviation. |
+
+## Triage priority
+
+When more than three reviewers survive triage, keep the first three in this order — most costly and
+least reversible miss first:
+
+1. platform-security-review (`ps`)
+2. codebase-arch-review (`pa`)
+3. platform-capacity-review (`cr`)
+4. platform-eng-review (`pe`)
+5. standards-review (`st`)
+6. platform-ops-review (`po`)
+7. doc-review (`dc`)
+
+`doc-review` ranks last because `/closeout-prd` repairs a missed doc after the change is applied.
 
 ## Triage skip conditions
 
@@ -24,6 +40,7 @@
 | platform-ops-review | change is purely infrastructure with no new failure modes and no runbook impact |
 | platform-eng-review | change is purely documentation or config with no manifest changes |
 | doc-review | change is purely internal infra with no operator or user-facing surface area |
+| standards-review | change introduces no API version, protocol, plugin interface, image or chart convention, or hardening baseline, and no published practice governs its domain — an operational tweak with no external reference |
 
 ## Plan excerpt routing
 
@@ -35,6 +52,7 @@
 | platform-ops-review | Problem Statement, Goals, Platform Design (Operational Readiness section), Implementation Plan |
 | platform-eng-review | Problem Statement, Goals, Platform Design (full), Implementation Plan, Implementation Checklist |
 | doc-review | Problem Statement, Goals, Non-Goals, Implementation Plan (step titles only) |
+| standards-review (platform mode) | Problem Statement, Goals, Platform Design (full), Open Questions |
 
 If the task file has no Platform Design section or it is a stub, include the full file for all reviewers.
 
@@ -48,6 +66,7 @@ Most important sections first:
 - platform-ops-review: runbook gaps → alert coverage
 - platform-capacity-review: resource budget → quota impact
 - doc-review: mandatory doc list → gaps
+- standards-review: MUST-level conformance → currency of cited standards → undocumented deviations → industry practice
 
 ## Final summary metrics block
 
@@ -58,8 +77,10 @@ platform-security-review  {✅/⚠️/❌/—}  {N issues}
 platform-ops-review       {✅/⚠️/❌/—}  {N issues}
 platform-eng-review       {✅/⚠️/❌/—}  {N issues}
 doc-review                {✅/⚠️/❌/—}  {N issues}
+standards-review          {✅/⚠️/❌/—}  {N issues}
 ------------------------------------------------------------
 ADRs written:          {N}
+Standards checked:     {N}  ({M} deviations)
 Runbook gaps:          {N}
 Capacity blockers:     {N}
 Accepted warnings:     {N}
@@ -76,6 +97,7 @@ platform-security-review  ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: 
 platform-ops-review       ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 platform-eng-review       ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 doc-review                ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
+standards-review          ✅/⚠️/❌/—/✂️   amended: Y/N   decisions: N
 ```
 
 ## Verdict labels
