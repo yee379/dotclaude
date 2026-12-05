@@ -28,6 +28,41 @@ with a date where one applies — e.g. `security review 2026-08-21`, `#042 slice
 
 ---
 
+## Handoff
+
+<!-- The resume point. Rewrite "Where things stand" and "Next steps" in place. Append to "What
+     changed" and "What failed and why". Edit this section in the same commit as the work it
+     describes (prd-workflow § The handoff). -->
+
+**As of:** `<short sha>` · YYYY-MM-DD
+
+**Goal:** <what done looks like, in one to three sentences. `## Goals` keeps the verifiable list.>
+
+**Where things stand:** Not started.
+
+**Files involved**
+
+| File | Role | State |
+|---|---|---|
+| `src/client.py` | Sanitises transport errors | changed, tested |
+| `src/resolvers/user.py` | Calls `execute()` | to change in step 3 |
+
+**What changed**
+
+- `a1b2c3d` — Sanitise in `GraphQLClient.execute`; the raw error is logged first.
+
+**What failed and why**
+
+| Attempt | Why it failed | Try again only if |
+|---|---|---|
+| Sanitise in each resolver | 7 call sites, and two diverged within a day | The client stops being the single choke point |
+
+**Next steps**
+
+1. Run `/draft-prd`.
+
+---
+
 ## Problem Statement
 
 What is wrong or missing today? Show the current (broken) flow.

@@ -29,6 +29,41 @@ with a date where one applies — e.g. `#047(d) NetworkPolicy gap`, `post-incide
 
 ---
 
+## Handoff
+
+<!-- The resume point. Rewrite "Where things stand" and "Next steps" in place. Append to "What
+     changed" and "What failed and why". Edit this section in the same commit as the work it
+     describes (prd-workflow § The handoff). Applies are also appended to `## Deployment Log`. -->
+
+**As of:** `<short sha>` · YYYY-MM-DD
+
+**Goal:** <what done looks like, in one to three sentences. `## Goals` keeps the verifiable list.>
+
+**Where things stand:** Not started. Applied to: nothing.
+
+**Files involved**
+
+| File | Role | State |
+|---|---|---|
+| `overlays/prod/networkpolicy.yaml` | Default-deny ingress | changed, not applied |
+| `charts/auth/values.yaml` | Replica count | to change in step 2 |
+
+**What changed**
+
+- `a1b2c3d` — Add default-deny `NetworkPolicy` to the `auth` namespace overlay.
+
+**What failed and why**
+
+| Attempt | Why it failed | Try again only if |
+|---|---|---|
+| Cluster-wide default deny | Blocked kube-dns for three namespaces | DNS egress is allowed first |
+
+**Next steps**
+
+1. Run `/draft-prd`.
+
+---
+
 ## Problem Statement
 
 What is wrong, missing, or at risk today on the platform?

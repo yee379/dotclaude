@@ -41,11 +41,11 @@ Numbering is sequential and never reused; slugs are kebab-case, max 5 words. Tas
 ```markdown
 # Project Tasks
 
-| # | Title | Priority | Status | Provenance | Reference | Branch | PR |
-|---|-------|----------|--------|------------|-----------|--------|----|
-| [001](todo/001-user-authentication.md) | User authentication | 🔴 P0 | ✅ Complete `1.2.0` | original backlog | — | feat/user-auth | #42 |
-| [002](todo/002-photo-upload.md) | Photo upload | 🟠 P1 | 🔄 In Progress | Security review 2026-08-21 | [#001](todo/001-user-authentication.md) | feat/photo-upload | #51 |
-| [003](todo/003-namespace-strategy.md) | Namespace strategy | 🟡 P2 | ✅ Complete (no release) | #002 closeout | — | — | — |
+| # | Title | Priority | Status | Reference | Branch | PR |
+|---|-------|----------|--------|-----------|--------|----|
+| [001](todo/001-user-authentication.md) | User authentication | 🔴 P0 | ✅ Complete `1.2.0` | — | feat/user-auth | #42 |
+| [002](todo/002-photo-upload.md) | Photo upload | 🟠 P1 | 🔄 In Progress — slice 2 of 3 | [#001](todo/001-user-authentication.md) | feat/photo-upload | #51 |
+| [003](todo/003-namespace-strategy.md) | Namespace strategy | 🟡 P2 | ✅ Complete (no release) | — | — | — |
 
 **Summary:** 2 done · 1 in progress · 0 open
 ```
@@ -53,15 +53,24 @@ Numbering is sequential and never reused; slugs are kebab-case, max 5 words. Tas
 Priority and status emoji keys: `references/priority-status-key.md`.
 
 **One flat table.** No `###` sub-headings grouping rows — they fragment the table into several
-that cannot be sorted or scanned as one, and a moved row silently loses its grouping. Provenance
-goes per row instead.
+that cannot be sorted or scanned as one, and a moved row silently loses its grouping.
+
+**Keep every row short.** The index is for scanning, and every word in it is a word someone must
+keep current. A row holds pointers and a status, never an account. Each cell is a few words. Where
+the urge is to explain, the explanation goes in the task file and the row links to it.
 
 **`#`** is always a markdown link to the task file, never a bare number.
 
 **Title** is one line — a short summary, no history, rationale, or findings. If you are appending
 "— shipped in X, but note Y", that belongs in the task file.
 
-**Status** carries the release the task shipped under, in backticks, for every terminal status
+**Status** is the status emoji and word, then at most one short clause of about eight words
+saying where the work stands: `🔄 In Progress — slice 2 of 3`, `🚀 Deployed \`0.14.0\` — production
+pending`. Never a progress log, never dates beyond one, never what was found or fixed, never
+digests or commit hashes. Those go in the task file's Deployment Log. The task file's own
+`**Status:**` header line follows the same rule.
+
+**Status** also carries the release the task shipped under, in backticks, for every terminal status
 (`✅ Merged` / `✅ Complete` / `🚀 Deployed` / `🚀 Applied`): `🚀 Deployed \`0.14.0\``.
 A terminal status with no release — cluster config, manifests, or docs only — is marked
 `(no release)`, so a missing version is distinguishable from a forgotten one. Non-terminal
@@ -73,19 +82,16 @@ statuses carry no version.
 > task's *own* work shipped in, not a later one that merely touched the same area. Capture it **at
 > the moment of the transition**, while the tag or `VERSION` is still in hand.
 
-**Provenance** is what raised the task — the review, closeout, rollout, incident, or board round
-that produced it, with a date where one applies (`Security review 2026-08-21`, `#042 slice 0`,
-`original backlog`). **One short sentence, never a status log:** it names the origin, not what has
-happened since. A rollout timeline, a list of bugs found and fixed, or a slice-by-slice history
-belongs in the task file. If you are writing "**2026-08-27:**" or a second clause describing an
-outcome, move it to the task file. A Provenance cell grown past one line means the task file's
-history section is missing that detail.
+**Provenance lives only in the task file**, in its `## Provenance` section: what raised the task,
+when, and its references. The index has no Provenance column. In an index that already has one,
+leave the column so the table stays aligned, write `—` in new rows, and do not grow existing
+cells; move a long one to its task file when you next touch that row.
 
 **Reference** is the tasks this one depends on, blocks, or measurably affects — as links, not
 prose. Genuine relationships only; every task is loosely related to every other, and a cell
 listing eight of them tells a reader nothing.
 
-Both columns are **pointers**. The explanation lives in the task file.
+Reference is a **pointer**. The explanation lives in the task file.
 
 ### Deployment bundles
 
@@ -134,6 +140,34 @@ Templates: `references/codebase-task-template.md` · `references/platform-task-t
 Prose rules for filling them in:
 `~/.claude/skills/agentic-standards/references/technical-prose.md`.
 
+### The handoff
+
+Every task file carries a `## Handoff` right after `## Provenance`. It is the resume point: a fresh
+session reads it first and continues without asking what happened. Write it for an agent that picks
+the work up cold.
+
+| Part | Holds | Update |
+|---|---|---|
+| **As of** | Short SHA of the last commit the handoff describes, and the date | Rewrite |
+| **Goal** | What done looks like, in one to three sentences. `## Goals` keeps the verifiable list | Rewrite when Goals change |
+| **Where things stand** | The step in progress, what works, what is broken now, test state, uncommitted or unpushed work. Platform: what is applied, and where | Rewrite |
+| **Files involved** | Path, role, and state: `changed`, `to change`, or `read only` | Edit rows |
+| **What changed** | One line per commit or slice, with its SHA | Append |
+| **What failed and why** | Each abandoned attempt, why it failed, and what would justify trying it again | Append |
+| **Next steps** | Ordered. The first is the next action, concrete enough to run: file, command, expected result. Mark a step that waits on a person or a system | Rewrite |
+
+**Update it with the work.** Edit the handoff in the same commit as the change it describes. Edit
+it when a checklist item ticks, a problem is hit, an approach is abandoned, the design changes, the
+status changes, and at the end of a session. A handoff written when the task ends is a summary.
+
+**It is a snapshot, so it decays.** On resuming, check the handoff against the repo:
+`git log <As-of SHA>..HEAD --oneline` and `git status`. Where they disagree, the repo is right.
+Fix the handoff before continuing.
+
+**No duplicates.** A failed attempt that has a `### Problem:` entry gets one line in the handoff
+that names the entry. Root cause and lesson stay in Problems & Solutions. The handoff points to the
+Design section and never restates it. `TODO.md` never carries handoff content.
+
 ---
 
 ## Workflow
@@ -152,11 +186,13 @@ Prose rules for filling them in:
      rediscovering it at apply time.
    - **Unrelated** → no cross-links.
 2. Create `todo/<n>-<slug>.md` from the appropriate template. Fill in at minimum **Problem
-   Statement** and **Goals**, and assign a priority tier (P0–P3). When viability is in doubt, add
+   Statement**, **Goals**, and the **Handoff** (Goal; Where things stand `Not started`; Next steps
+   `Run /draft-prd`), and assign a priority tier (P0–P3). When viability is in doubt, add
    `Spike needed: <falsifiable question> — blocks <the decision or AC>` under `## Open Questions`.
    Do not run it now:
    `/draft-prd` Phase 0 runs it.
-3. **Add the `TODO.md` row immediately** — priority, status `📋 Preparing`, Provenance filled in,
+3. **Add the `TODO.md` row immediately** — priority and status `📋 Preparing`, with the task file's
+   `## Provenance` filled in,
    branch `—`, PR `—`, plus any Reference links from step 1.
 4. Commit: `git commit -m "docs(todo): add #<n> <title>"`
 5. **Do not create a branch or start implementing.** Ask:
@@ -183,6 +219,9 @@ Otherwise: read `TODO.md` in full → take the highest-priority `⬜ Open` or `�
 questions first, updating the file → then create the branch and **immediately** set status
 `🔄 In Progress` and the branch name in both the task file and `TODO.md`.
 
+**Resuming a `🔄 In Progress` task** ("pick up where we left off"): read its `## Handoff` first,
+check it against `git log` and `git status` (§ The handoff), then continue at Next steps item 1.
+
 | Mode | Task type | Prefix | Example |
 |------|-----------|--------|---------|
 | Codebase | New feature | `feat/` | `feat/photo-upload` |
@@ -194,10 +233,12 @@ questions first, updating the file → then create the branch and **immediately*
 
 ### During development
 
+- **Keep the handoff current** (§ The handoff). Edit it in the same commit as the work.
 - **Hit a problem** → add a `### Problem:` entry to Problems & Solutions immediately.
 - **Unanticipated design change** → update the Design section before continuing.
 - **Tick checklist items as they complete** — never batch-tick at the end.
-- **End of session** → update status. Future-you should resume without a handoff.
+- **End of session** → update status and the handoff. The next session starts from the handoff,
+  not from your memory.
 - **Platform: after every `make apply`** → append a new `### Applied YYYY-MM-DD` entry to
   `## Deployment Log`, never overwriting. Run available test suites immediately post-apply and
   record the result.
@@ -235,6 +276,32 @@ See [todo/002-photo-upload.md](todo/002-photo-upload.md) for full design, decisi
 
 ### Closing a task
 
+**Close out automatically.** When the last piece of a task's work is done, close it out in the same
+turn, without waiting to be asked. "Done" means:
+
+- every slice and acceptance criterion is finished, or is explicitly moved to a follow-up;
+- the work is merged, deployed or applied, as the task's kind requires;
+- its checks pass.
+
+A user saying "done", "looks good" or "that's everything" to the last item counts as done. Then:
+
+1. Run the closing steps below and `/closeout-prd`.
+2. Set the terminal status in both the task file and `TODO.md`, and write the final state into
+   `## Handoff`: Where things stand is the terminal status and release, and Next steps is the
+   follow-ups list, or `None`.
+3. Commit, and report the closeout in the reply.
+
+Do not end a turn with a finished task still marked `🔄 In Progress`. Before ending any working
+session, scan `TODO.md` for tasks this session touched whose work is complete, and close them
+too.
+
+Two things are still asked, not assumed:
+
+- **Outward steps** such as a push, a pull-request merge, a release or a tag push, because the
+  closeout never authorizes them.
+- **Uncaptured work.** Work the task leaves open that has nowhere to go gets a § *Follow-ups* list
+  in the task file, which never blocks the closeout.
+
 **Codebase, on merge:** tick all checklist items → status `✅ Merged` with `**Shipped:**` today →
 update `TODO.md` → `git commit -m "feat: <title> (TODO #<n>)"` → **invoke `/closeout-prd`** with
 the task number and branch/PR, which updates README/CHANGELOG/docs and sets `✅ Complete` in both
@@ -269,11 +336,12 @@ the sync check before reporting status.
 ## Status transitions
 
 `TODO.md` is updated **as part of the same action** that changes a task — never as a follow-up.
-Where a task file and `TODO.md` disagree, **the task file is authoritative.**
+Where a task file and `TODO.md` disagree, **the task file is authoritative.** Each transition also
+updates the task file's `## Handoff`.
 
 | Trigger | Status becomes |
 |---------|---------------|
-| New task created | `📋 Preparing` (Provenance filled in) |
+| New task created | `📋 Preparing` (the task file's `## Provenance` filled in) |
 | draft-prd completes | `⬜ Open`; prompt for `/board-review` |
 | board-review starts | `🔎 In Review` |
 | board-review CLEAR | `🔍 Reviewed`; merge review into task file; delete `todo/review/<slug>/` |
@@ -285,7 +353,7 @@ Where a task file and `TODO.md` disagree, **the task file is authoritative.**
 | `/code-review` CLEAR | `👀 PR Open` once the PR is raised; PR column filled |
 | `/code-review` BLOCKED | `🔄 In Progress`; findings in Problems & Solutions |
 | PR merged | `✅ Merged` **+ the release** (or `(no release)`) |
-| `/closeout-prd` completes | `✅ Complete`; docs updated; version matches `VERSION` |
+| `/closeout-prd` completes | `✅ Complete`; docs updated; version matches `VERSION`. Run it unprompted as soon as the task's work is done (§ *Closing a task*) |
 | Deployed / applied | `🚀 Deployed` (codebase) or `🚀 Applied` (platform), **+ the release**, in both files |
 | Cancelled | `❌ Won't Do`; reason in task file |
 
@@ -315,7 +383,7 @@ its own. Never save it all for the end. Always stage **by name**; never `git add
 | A passing test + the code that makes it pass | ✅ Yes |
 | A refactor with no behaviour change | ✅ Yes — its own commit |
 | A bug fix | ✅ Yes — immediately |
-| Updating `TODO.md` / task file status | ✅ Yes — same commit as the work |
+| Updating `TODO.md`, task file status, or the handoff | ✅ Yes — same commit as the work |
 | Adding a new task to the backlog | ✅ Yes |
 | Half-finished feature, tests failing | ❌ No |
 | Multiple unrelated changes bundled | ❌ No |
@@ -331,7 +399,7 @@ its own. Never save it all for the end. Always stage **by name**; never `git add
 5. **The checklist is the contract.** Every step appears in it.
 6. **Never delete task files.** Cancelled tasks get `❌ Won't Do` and a reason.
 7. **One branch per task.**
-8. **Update before ending a session.**
+8. **Update the handoff with every commit and before ending a session.**
 9. **The task file is where deliberation lives.** Provenance, rejected options, the argument that
    settled a decision, revisions the plan went through, and what an implementation attempt hit all
    belong here and nowhere else.
