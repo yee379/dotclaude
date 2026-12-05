@@ -17,6 +17,22 @@ Before reading code: what is this change supposed to do (PR description, commits
 tickets)? What is the blast radius (services affected, data migrations, API changes)? What
 environment does it land in first?
 
+**Read what the board skipped.** If the change has a task file (`todo/<n>-*.md`) with a
+`## Board Review` section, read its `**Not run:**` line. A domain nobody reviewed at plan time is
+the likeliest place for an unseen defect. For each reviewer listed, walk this on the diff, even
+where the diff's surface would not otherwise call for it:
+
+| Not run | Walk on the diff |
+|---|---|
+| security-review, platform-security-review | Pass 1 § 2, and `/security-review` where the diff touches auth, input, or secrets |
+| codebase-eng-review, platform-eng-review | Pass 1 §§ 1 and 4, test coverage, and the manifests |
+| standards-review | Each protocol, format, and API contract the diff touches, against its published specification |
+| doc-review | The README, CHANGELOG, runbook, and API docs the diff makes stale |
+| any other | Name the gap in the review summary. No extra walk |
+
+Label each finding in such a domain `board skipped this domain`. `prd-workflow` § Opening a PR logs
+it.
+
 ## Step 2 — Two passes
 
 **Pass 1 blocks the PR:** correctness & logic · security · data safety · races & concurrency.

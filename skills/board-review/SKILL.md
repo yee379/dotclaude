@@ -241,127 +241,10 @@ completion notifications instead of polling. Up to **3 rounds**.
    | 2 | "Reconciliation round. The plan was amended since you last saw it. Verify the amendments are correct and self-consistent. Do NOT re-raise matters settled in Round 1, and do NOT open new lines of enquiry unless an amendment created the problem." |
    | 3 | "Final round. Amend ONLY for a defect that would cause the implementation to be wrong, unsafe, or unbuildable. Wording, ordering, and stylistic improvements are explicitly out of scope — leave them. If you find nothing of that severity, return PASS with no amendments." |
 
-   Each subagent receives:
-
-```
-You are a [REVIEWER NAME] subagent in a board review.
-
-Your role: [one-line role from loaded config]
-
-Plan file: <path to task file>
-Output file: todo/review/<slug>/round-<N>-<code>.md
-
-[Round 1 only] Plan excerpt (sections relevant to your review):
-<trimmed plan content>
-
-[Round 2+ only] Plan was amended in Round N: <one-line summary of changes>
-Read the plan file directly from disk: <path> — do not rely on previously pasted content.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-FILE-FIRST RULE — read this before doing anything else
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Your FIRST action must be to create the output file with this skeleton:
-
-  Write to: todo/review/<slug>/round-<N>-<code>.md
-
-    ## Summary
-    _(written last — do not fill in yet)_
-
-    ## Issues
-    _(in progress)_
-
-    ## Opportunities
-    _(in progress)_
-
-    ## Decisions Required
-    _(in progress)_
-
-    ## Amendments
-    _(in progress)_
-
-    ## Status
-    IN PROGRESS
-
-Then proceed with your review.
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Context budget: you are a background subagent with a finite context window.
-- Complete your highest-value sections first (priority hierarchy in the loaded config)
-- Findings as bullet points, one line per issue — not prose
-- Stop adding findings once the output file exceeds ~800 lines
-- Fewer sections deeply > more sections shallowly
-
-Your job:
-1. Perform a thorough [REVIEWER NAME] review using the /[skill-name] skill guidelines.
-
-2. Write findings incrementally. After EACH section completes — never buffer:
-   a. Append the section's findings to ## Issues (one line each)
-   b. Append non-defect ideas — feasibility doubts, simpler alternatives, things worth
-      doing but not required — to ## Opportunities (one line each)
-   c. Append decision entries to ## Decisions Required
-   d. Append proposed plan changes to ## Amendments (do not edit the plan)
-   e. Leave ## Status as IN PROGRESS — do not touch it until step 4
-
-   **Exactly one `## Status` heading must ever exist in the file** — the one from the
-   skeleton, edited in place once at the end. Appending a fresh `## Status` block at a
-   checkpoint leaves a stale `IN PROGRESS` line below the real verdict. `status-of.sh` reads the
-   first heading, so the verdict stays right, and both scripts flag the duplicate — but the Early
-   signal column will then contradict its own status symbol.
-
-   Final structure:
-
-     ## Summary
-     <3-5 bullets — most important findings, written LAST>
-
-     ## Issues
-     <SEVERITY | area | description>
-     e.g. blocking | auth | JWT expiry not validated on refresh endpoint
-
-     ## Opportunities
-     <one line each — non-defect ideas. These do NOT count toward the design:/precision:
-     ratio and do NOT drive round iteration; the orchestrator carries them into the task
-     file's follow-ups.>
-     e.g. the retry loop could use the existing backoff helper in utils/retry.py
-
-     ## Decisions Required
-     <structured entries — format below>
-
-     ## Amendments
-     <one entry each, EACH TAGGED design: or precision: — the first line states the change; indented
-     lines give the location, the current text, and the replacement text>
-
-     ## Status
-     PASS | PASS WITH WARNINGS | FAIL
-
-   ## Amendment classification — tag every amendment
-
-   - `design:`    — the plan as written would produce wrong, unsafe, or unbuildable
-                    behaviour. Fixing it changes what gets built.
-   - `precision:` — the plan disagrees with itself or the repo: stale citation, duplicated
-                    value, rule restated inconsistently, over-scoped claim, misplaced slice
-                    row. Fixing it changes only the text.
-
-   End the section with: `TOTAL: N design, M precision`
-
-   This tag drives the board's stabilisation decision and must be honest both ways. A
-   design defect tagged `precision:` ships a real bug. A precision fix tagged `design:`
-   forces an unnecessary round.
-
-   Ceiling: if about to propose more than ~10 precision amendments, propose the most valuable
-   ones and record the rest as ONE issue line — "N further precision defects of the same
-   class" — rather than N amendments. A hundred cosmetic edits and one real finding are
-   not the same signal, and the board cannot tell them apart in an undifferentiated list.
-
-3. If issues require plan changes, do NOT edit the plan file, the task file, or any ADR. Propose
-   each change under ## Amendments; the main session applies it. This overrides any instruction
-   in the review skill to edit the plan or write an ADR.
-
-4. Return: issues found, decisions required, amendments proposed, status.
-
-IMPORTANT — you cannot interact with the user. Do NOT call AskUserQuestion. For any
-decision point, write a structured entry in ## Decisions Required and continue with the
-best-default option.
-```
+   Each subagent receives the prompt in `references/dispatch-prompt.md`
+   (`~/.claude/skills/board-review/references/dispatch-prompt.md`). Read it once, before the
+   first launch, and fill every bracketed field. Its `Round bar` field takes the row of the
+   table above for this round.
 
 **`## Decisions Required` entry format:**
 
@@ -591,6 +474,8 @@ Plan:    {plan file}
 Branch:  {branch}
 Date:    {date}
 Rounds:  {N completed}
+Ran:     {reviewer codes}
+Not run: {reviewer codes, each with its reason}
 ------------------------------------------------------------
 <metrics block from loaded config>
 ------------------------------------------------------------
@@ -604,6 +489,9 @@ VERDICT:  <verdict from loaded config>
 
 Verdicts (from loaded config): CLEAR TO BUILD / CLEAR TO APPLY / CLEAR WITH WARNINGS / BLOCKED /
 UNSTABLE.
+
+A restricted board's verdict covers only the reviewers that ran. Print `Not run:` beside it so the
+verdict never reads as full coverage.
 
 **Both scripts read status through `status-of.sh`, so they cannot disagree.** It takes the first
 `## Status` heading and the first non-blank line under it, and has no catch-all to `PASS` — an
@@ -632,6 +520,7 @@ deleted.**
    **Verdict:** <verdict>
    **Date:** YYYY-MM-DD
    **Rounds:** N
+   **Not run:** <each skipped reviewer with its reason, or "none">
 
    | Reviewer | Result | Amended | Key findings |
    |---|---|---|---|
@@ -669,10 +558,16 @@ deleted.**
    `⚠️ Truncated — output is partial; sections reached: <list>`
 
 2. **Append one line to `todo/board-review-history.log`** (create if absent). This is the only
-   place the amendment ratio is tracked across reviews, so whether the precision gate is actually
-   shrinking rounds is answerable later rather than guessed:
+   place the amendment ratio and the board's coverage are tracked across reviews, so two questions
+   are answerable later rather than guessed: whether the precision gate is shrinking rounds, and
+   whether the domains a restricted board skipped later produce defects:
    ```
-   YYYY-MM-DD #NNN <codebase|platform> rounds=N verdict=<verdict> amendments=<design>/<precision>
+   YYYY-MM-DD #NNN <codebase|platform> rounds=N verdict=<verdict> amendments=<design>/<precision> ran=<codes> skipped=<codes>
+   ```
+   `/code-review` adds a second kind of line when it blocks on a domain the board skipped
+   (`prd-workflow` § Opening a PR):
+   ```
+   YYYY-MM-DD #NNN missed=<reviewer code> by=code-review
    ```
 
 3. **Delete the artefact directory** — only after the task file is written:
