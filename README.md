@@ -64,6 +64,7 @@ Plan, review, and close out a feature — in order.
 | `doc-review` | Pre-implementation docs planning — identifies every doc needing update |
 | `codebase-design-review` | Design critique on a plan — rates each dimension 0–10 and fixes to get there |
 | `codebase-ux-review` | UX plan review from a scientist/end-user perspective; triage-gated |
+| `standards-review` | Standards conformance — RFCs, specs, NIST/OWASP/CIS, published industry practice; triage-gated |
 | `closeout-prd` | Post-ship doc sync — README, ARCHITECTURE, CHANGELOG, todo/ close-out |
 
 ### Codebase ops
