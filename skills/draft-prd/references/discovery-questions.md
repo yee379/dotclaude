@@ -33,6 +33,11 @@
 - Does this introduce new secrets or credentials, and how are they stored/rotated?
 - Does this accept new input from an untrusted source?
 
+**Standards & conventions** (mirrors `standards-review`)
+- Which external standards does this implement, extend, or have to interoperate with — RFCs, protocols, file or data formats, a compliance framework?
+- Where a standard governs, does the design conform, or depart on purpose? What is the reason for each departure?
+- Does a published practice cover this domain (NIST, OWASP, CIS, Kubernetes conventions) that a reviewer would hold the design to?
+
 **Docs & discoverability** (mirrors `doc-review` / `codebase-ux-review`)
 - Who is the end user, and how will they discover this?
 - Which docs need updating — README, runbook, API docs, CHANGELOG?
