@@ -2,7 +2,8 @@
 
 ## Reviewers and model routing
 
-All reviewers run at **opus**. Do not downgrade to Sonnet.
+All reviewers run at **opus**, except `doc-review`, which runs at **sonnet**: its work is gap-finding
+against a checklist. Do not downgrade the others to Sonnet.
 
 | Reviewer | Code | Role |
 |---|---|---|
