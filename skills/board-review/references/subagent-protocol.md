@@ -44,11 +44,17 @@ _(in progress)_
 IN PROGRESS
 ```
 
+**Exactly one `## Status` heading may exist in the file.** Edit the skeleton's heading in place at
+the end. Never append a second `## Status` block at a checkpoint: it leaves a stale `IN PROGRESS`
+line below the real verdict. `status-of.sh` reads the first heading, so the verdict stays right, and
+both scripts flag the duplicate, but the Early signal column then contradicts its own status symbol.
+
 ## 2. Write after every checkpoint
 
 Each skill names its own checkpoints (its review sections or scored dimensions). After each one:
 
-- Append new issues/findings to `## Issues`
+- Append new issues/findings to `## Issues`, one line each: `<severity> | <area> | <description>`,
+  for example `blocking | auth | JWT expiry not validated on refresh endpoint`
 - Append non-defect ideas — feasibility doubts, simpler/cheaper alternatives, things worth doing
   but not required to ship — to `## Opportunities`. These do not count toward the `design:`/
   `precision:` ratio and do not drive round iteration; they are carried into the task file's
@@ -83,10 +89,25 @@ blocked that nobody found fault with.
 
 Do not call AskUserQuestion. For every decision point, write a structured `### Decision:` entry
 in `## Decisions Required` and continue with the best safe default, documenting the assumption
-explicitly.
+explicitly. Use this format exactly. `consolidate-round.sh` counts blocking decisions by matching
+`Severity.*blocking`, so a reworded `**Severity:**` line is not counted.
+
+```
+### Decision: <short title>
+- **Severity:** blocking | judgement-call | defaulted
+- **Question:** The exact question the user needs to answer.
+- **Options:** A) ... B) ...
+- **Assumed:** Which option you proceeded with and why.
+- **Impact if wrong:** What changes if the user picks differently.
+```
+
+- `blocking` — cannot proceed safely; write FAIL and stop. The main session must get a human answer.
+- `judgement-call` — a reasonable default was taken; the user should consciously accept it.
+- `defaulted` — an obvious, safe default; flagged for transparency only.
 
 ## 4. Write ## Summary and final ## Status last
 
-Replace the `_(written last)_` placeholder only after all checkpoints are complete. Set
+Replace the `_(written last)_` placeholder only after all checkpoints are complete. `## Summary`
+is 3 to 5 bullets: the most important findings. Set
 `## Status` to `PASS` | `PASS WITH WARNINGS` | `FAIL` — unless the skill defines its own
 scoring thresholds, which take precedence.

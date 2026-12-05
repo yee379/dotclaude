@@ -37,9 +37,10 @@ All mode-specific configuration lives there: reviewer list, model routing, triag
 priority, plan excerpt routing, priority hierarchy, dashboard rows, summary metrics, verdict labels, no-plan
 message, next steps, commit messages. "The loaded config" below means that file.
 
-`references/subagent-protocol.md` holds the write-as-you-go output contract every reviewer
-follows. The reviewer skills load it themselves — cite it in the dispatch prompt only if a
-reviewer appears to be buffering findings to the end.
+`references/subagent-protocol.md` is the single home of the write-as-you-go output contract every
+reviewer follows: the file skeleton, the finding and `### Decision:` formats, amendment tagging, and
+the status line. The dispatch prompt tells each reviewer to read it first. Four platform reviewer
+skills do not load it themselves, so that instruction is the only route to it for them.
 
 ---
 
@@ -246,20 +247,10 @@ completion notifications instead of polling. Up to **3 rounds**.
    first launch, and fill every bracketed field. Its `Round bar` field takes the row of the
    table above for this round.
 
-**`## Decisions Required` entry format:**
-
-```
-### Decision: <short title>
-- **Severity:** blocking | judgement-call | defaulted
-- **Question:** The exact question the user needs to answer.
-- **Options:** A) ... B) ...
-- **Assumed:** Which option you proceeded with and why.
-- **Impact if wrong:** What changes if the user picks differently.
-```
-
-- `blocking` — cannot proceed safely; wrote FAIL and stopped. Main session must get a human answer.
-- `judgement-call` — reasonable default taken; user should consciously accept it.
-- `defaulted` — obvious/safe default; flagged for transparency only.
+**`## Decisions Required` entries:** the format and the three severities (`blocking`,
+`judgement-call`, `defaulted`) are defined in `references/subagent-protocol.md` § 3. Step 7 groups
+decisions by severity. `consolidate-round.sh` counts `blocking` by matching `Severity.*blocking`, so
+a reviewer's `**Severity:**` line must read exactly as that format shows.
 
 5. **Wait for the harness to tell you they finished. Do not poll on a timer.**
 
