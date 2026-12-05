@@ -152,7 +152,7 @@ the work up cold.
 | **Goal** | What done looks like, in one to three sentences. `## Goals` keeps the verifiable list | Rewrite when Goals change |
 | **Where things stand** | The step in progress, what works, what is broken now, test state, uncommitted or unpushed work. Platform: what is applied, and where | Rewrite |
 | **Files involved** | Path, role, and state: `changed`, `to change`, or `read only` | Edit rows |
-| **What changed** | One line per commit or slice, with its SHA | Append |
+| **What changed** | One line per slice or behaviour change, with the commit or `first..last` range it landed in. `git log --grep "#<n>"` holds the per-commit list | Append |
 | **What failed and why** | Each abandoned attempt, why it failed, and what would justify trying it again | Append |
 | **Next steps** | Ordered. The first is the next action, concrete enough to run: file, command, expected result. Mark a step that waits on a person or a system | Rewrite |
 
@@ -160,9 +160,11 @@ the work up cold.
 it when a checklist item ticks, a problem is hit, an approach is abandoned, the design changes, the
 status changes, and at the end of a session. A handoff written when the task ends is a summary.
 
-**It is a snapshot, so it decays.** On resuming, check the handoff against the repo:
-`git log <As-of SHA>..HEAD --oneline` and `git status`. Where they disagree, the repo is right.
-Fix the handoff before continuing.
+**It is a snapshot, so it decays.** On resuming, run
+`bash ~/.claude/skills/prd-workflow/scripts/handoff-check.sh todo/<n>-<slug>.md`. It lists the
+commits since the As-of SHA that touched anything but the task file, and the uncommitted paths.
+Exit 1 means the handoff is stale, missing, or has no valid As-of SHA. Where the handoff and the
+repo disagree, the repo is right. Fix the handoff before continuing.
 
 **No duplicates.** A failed attempt that has a `### Problem:` entry gets one line in the handoff
 that names the entry. Root cause and lesson stay in Problems & Solutions. The handoff points to the
@@ -220,7 +222,7 @@ questions first, updating the file → then create the branch and **immediately*
 `🔄 In Progress` and the branch name in both the task file and `TODO.md`.
 
 **Resuming a `🔄 In Progress` task** ("pick up where we left off"): read its `## Handoff` first,
-check it against `git log` and `git status` (§ The handoff), then continue at Next steps item 1.
+run the handoff check (§ The handoff), then continue at Next steps item 1.
 
 | Mode | Task type | Prefix | Example |
 |------|-----------|--------|---------|
@@ -263,6 +265,9 @@ only checks between slices.
   columns.
 - **BLOCKED** → back to `🔄 In Progress`; file each finding as a `### Problem:` entry in Problems
   & Solutions, same as any other implementation problem, and fix before re-running `/code-review`.
+  A finding labelled `board skipped this domain` also gets one line in
+  `todo/board-review-history.log`: `YYYY-MM-DD #<n> missed=<reviewer code> by=code-review`
+  (`board-review` § After the review).
 - **BLOCKED twice in a row on the same task** → stop auto-retrying. Surface the repeated finding
   to the user before a third attempt — a pattern resisting two fixes is resisting the approach,
   not converging on one.
@@ -327,6 +332,7 @@ is stable → record the bypass rationale in `## Key Decisions`.
 3. Suggest a sequenced roadmap with effort estimates, calling out bundle opportunities so
    reviewed-but-unapplied work ships together rather than trickling out one apply at a time.
 4. Flag open questions in existing task files that are blocking progress.
+5. Run the handoff check on every `🔄 In Progress` task, and flag each stale handoff.
 
 If `TODO.md` looks stale (in-progress tasks with no branch, shipped tasks still in review), run
 the sync check before reporting status.

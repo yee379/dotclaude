@@ -50,7 +50,7 @@ with a date where one applies — e.g. `#047(d) NetworkPolicy gap`, `post-incide
 
 **What changed**
 
-- `a1b2c3d` — Add default-deny `NetworkPolicy` to the `auth` namespace overlay.
+- Slice 1 (`a1b2c3d`) — Add default-deny `NetworkPolicy` to the `auth` namespace overlay.
 
 **What failed and why**
 

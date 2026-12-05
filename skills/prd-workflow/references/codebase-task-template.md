@@ -49,7 +49,7 @@ with a date where one applies — e.g. `security review 2026-08-21`, `#042 slice
 
 **What changed**
 
-- `a1b2c3d` — Sanitise in `GraphQLClient.execute`; the raw error is logged first.
+- Slice 1 (`a1b2c3d..e4f5a6b`) — Sanitise in `GraphQLClient.execute`; the raw error is logged first.
 
 **What failed and why**
 
