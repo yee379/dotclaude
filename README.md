@@ -119,6 +119,7 @@ Kubernetes and cloud operations.
 | Skill | Purpose |
 |---|---|
 | `k8s-deploy` | Helm, vcluster, namespace promotion, health probes |
+| `s3df` | The S3DF `s3df` CLI: loading it, logins, tokens, kubectl on vclusters and the host cluster, Vault, the Cogito agent shell |
 | `troubleshoot` | Cluster diagnostics, pod logs, storage, networking |
 | `troubleshoot` | Node/service diagnostics via Loki, InfluxDB, Prometheus |
 
